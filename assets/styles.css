@@ -225,6 +225,19 @@ pre code { background: none; border: none; padding: 0; color: inherit; }
   .sidebar { display: none; }
   .grid.cols-2, .grid.cols-3 { grid-template-columns: 1fr; }
 }
+@media (max-width: 640px) {
+  /* Topbar: brand + theme toggle stay; in-page section jumps are dropped so the
+     bar never overflows. Page links (Syllabus, All modules) remain. */
+  .topbar { gap: 8px; padding: 10px 14px; }
+  .topbar .brand { font-size: 14.5px; white-space: nowrap; }
+  .topbar a.home { white-space: nowrap; }
+  .topbar a.home[href^="#"] { display: none; }
+  .home { padding: 8px 16px 72px; }
+  .exam-page { padding: 22px 15px 80px; }
+  /* Practice-test score bar wraps; progress track drops to its own line. */
+  .scorebar { flex-wrap: wrap; border-radius: 14px; padding: 10px 14px; gap: 8px 12px; }
+  .scorebar .s-track { flex: 1 1 100%; order: 3; }
+}
 @media (max-width: 560px) {
   body { font-size: 16px; }
   .hero h1 { font-size: 27px; }
