@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4 · Alpha Signals &amp; Quant Research</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">4</span> Module 04</span>
+      <h1>Alpha Signals &amp; Quant Research</h1>
+      <p class="lede">What "alpha" really is, the signal families quants hunt for, how to engineer features from raw data, and the metrics that separate a real edge from random noise.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Alpha Signals</span>
+        <span class="badge">Source: Lecture 4</span>
+        <span class="badge teal">Core Research</span>
+      </div>
+    </div>
+
+    <h2>What is alpha?</h2>
+    <p><strong>Alpha</strong> is a <em>predictive edge beyond benchmark returns</em>. A benchmark is the "default" return you get for simply holding the market (e.g. an index). Alpha is whatever <em>excess</em> return your strategy adds on top of that, because it actually predicts where prices are going.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Alpha</div>
+      <p><strong>Alpha</strong> = predictive edge beyond benchmark returns. The goal of a quant signal is to <strong>generate excess returns</strong> — returns the market would not have handed you for free. No signal is right every time, so alpha is always <strong>probabilistic</strong>, not a guarantee.</p>
+    </div>
+
+    <h3>Why might alpha exist?</h3>
+    <p>If markets were perfectly efficient, there would be no edge to find. In practice, edges exist because markets are made of people and institutions, not perfect computers.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧠</span><h4>Human behaviour</h4><p>Fear, greed and herding push prices into repeatable patterns.</p></div>
+      <div class="card"><span class="ic">🏦</span><h4>Institutions &amp; liquidity</h4><p>Large orders move slowly and leave footprints in price and volume.</p></div>
+      <div class="card"><span class="ic">📡</span><h4>Information lag</h4><p>News and information spread <em>gradually</em>, so prices adjust over time, not instantly.</p></div>
+    </div>
+    <p>These frictions create temporary, exploitable structure in the data. A signal is just a rule that tries to capture that structure before it disappears.</p>
+
+    <h2>Signal families</h2>
+    <p>Most alpha signals fall into a handful of well-known families. They differ in <em>what</em> they assume about price behaviour.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A([Alpha Signals]) --> M([Momentum])
+  A --> R([Mean Reversion])
+  A --> B([Breakout])
+  A --> V([Volume-based])
+  A --> X([Cross-Sectional])
+  M --> M1[Short MA &gt; Long MA]
+  R --> R1[Oversold bounce]
+  B --> B1[Break of resistance]
+  V --> V1[Volume spike]
+  X --> X1[Rank assets: strong vs weak]
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,M,R,B,V,X s
+  class M1,R1,B1,V1,X1 d
+      </pre>
+      <span class="cap">Taxonomy of the major alpha signal families and the simple rule each one is built on.</span>
+    </div>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">📈</span><h4>Momentum</h4><p>Trend-following: assets moving up tend to keep moving up. Built from moving-average crossovers and breakout continuation.</p></div>
+      <div class="card"><span class="ic">🔄</span><h4>Mean Reversion</h4><p>Extreme moves may reverse. An oversold drop can bounce back toward its average.</p></div>
+      <div class="card"><span class="ic">🚀</span><h4>Breakout</h4><p>Price breaking through a resistance level, ideally with volume confirmation, signals a new move.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Volume-based</h4><p>Unusual volume spikes may flag institutional activity entering the market.</p></div>
+      <div class="card"><span class="ic">🏁</span><h4>Cross-Sectional</h4><p>Rank a universe of assets and trade the strongest against the weakest (relative strength).</p></div>
+      <div class="card"><span class="ic">⚖️</span><h4>No free lunch</h4><p>Each family works in <em>some</em> regimes and fails in others — there is no perfect signal.</p></div>
+    </div>
+
+    <h3>Momentum signals</h3>
+    <p>Momentum captures <strong>trend-following</strong> behaviour. The classic implementation is a <strong>moving-average crossover</strong>: compare a fast (short) moving average to a slow (long) one.</p>
+    <div class="formula">
+      <span class="label">Momentum (moving-average crossover) rule</span>
+      $$ \text{Signal} = \begin{cases} \textbf{BUY} & \text{if } \text{MA}_{short} > \text{MA}_{long} \\[4pt] \textbf{SELL} & \text{otherwise} \end{cases} $$
+    </div>
+    <p>When the short MA crosses <em>above</em> the long MA, recent prices are outpacing the longer trend, so the rule goes long. This is the same logic behind <strong>breakout continuation</strong> — a strong move is assumed to persist.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  P([Price history]) --> S([Short MA])
+  P --> L([Long MA])
+  S --> C{Short MA &gt; Long MA?}
+  L --> C
+  C -->|Yes| BUY([BUY / Long])
+  C -->|No| SELL([SELL / Flat])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class P,S,L,C s
+  class BUY,SELL d
+      </pre>
+      <span class="cap">Moving-average crossover: the core decision logic of a momentum signal.</span>
+    </div>
+
+    <h3>Mean reversion, volume &amp; cross-sectional</h3>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Three more signal ideas</div>
+      <ul>
+        <li><strong>Mean reversion</strong> — when a price moves to an extreme (very oversold), it may <em>revert</em> back toward its average. The bet is on a bounce, not a trend.</li>
+        <li><strong>Volume signals</strong> — a sudden <em>spike</em> in volume can mean institutions are stepping in. Volume confirms whether a price move has real conviction behind it.</li>
+        <li><strong>Cross-sectional</strong> — instead of timing one asset, <em>rank</em> many. Buy the strongest names, sell the weakest, and capture the spread (relative strength).</li>
+      </ul>
+    </div>
+
+    <h2>Feature engineering</h2>
+    <p>Signals are not built on raw prices directly. First you <strong>engineer features</strong>: transform raw market data (OHLCV, volume, macro data) into numeric inputs that may carry predictive information.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">↩️</span><h4>Returns</h4><p>Percentage change over a window — the basic measure of movement.</p></div>
+      <div class="card"><span class="ic">📉</span><h4>Volatility</h4><p>How much price swings — sizes the risk and scales positions.</p></div>
+      <div class="card"><span class="ic">🔊</span><h4>Volume ratio</h4><p>Today's volume vs its average — detects unusual activity.</p></div>
+    </div>
+    <p>One handy feature is the <strong>volume ratio</strong>, a simple spike detector:</p>
+    <div class="formula">
+      <span class="label">Volume ratio (spike detector)</span>
+      $$ \text{VR} = \dfrac{V_t}{\operatorname{avg}(V)} $$
+    </div>
+    <p>where $V_t$ is today's volume and $\operatorname{avg}(V)$ is the recent average (e.g. a 20-day average). Flag a <strong>spike</strong> when $\text{VR}$ exceeds a threshold, for example $\text{VR} > 2$.</p>
+
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> Combine weak signals</div>
+      <p>A single signal is usually weak and noisy. Quants <strong>combine several weak signals</strong> to improve robustness — when independent edges agree, the combined signal is steadier than any one alone. Markets contain genuine <em>random movement</em>, so the constant battle is separating <strong>signal from noise</strong>: not every pattern is real, and there is no perfect signal.</p>
+    </div>
+
+    <h2>Evaluating a signal</h2>
+    <p>Before risking money, you measure whether a signal actually predicts anything. These are the core evaluation metrics — and the ones most likely to appear on the exam.</p>
+
+    <h3>Hit rate</h3>
+    <p>The fraction of trades that were profitable.</p>
+    <div class="formula">
+      <span class="label">Hit rate</span>
+      $$ \text{Hit rate} = \dfrac{\#\text{ winning trades}}{\#\text{ total trades}} $$
+    </div>
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Computing hit rate</div>
+      <ol class="steps">
+        <li>A signal produced $20$ trades in total.</li>
+        <li>Of those, $12$ were winners.</li>
+        <li>Apply the formula: $\text{Hit rate} = \dfrac{12}{20} = 0.60$.</li>
+      </ol>
+      <div class="result">Hit rate = <strong>60%</strong>. Useful, but on its own it ignores how big the wins and losses were.</div>
+    </div>
+
+    <h3>Average return per trade</h3>
+    <p>Hit rate alone can mislead, so we also measure the average profitability across all trades.</p>
+    <div class="formula">
+      <span class="label">Average return per trade</span>
+      $$ \bar r = \dfrac{1}{N}\sum_{i=1}^{N} r_i $$
+    </div>
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Average return per trade</div>
+      <ol class="steps">
+        <li>Trade returns: $[\,2\%,\ -1\%,\ 3\%,\ 1\%,\ -2\%\,]$, so $N = 5$.</li>
+        <li>Sum them: $2 - 1 + 3 + 1 - 2 = 3\%$.</li>
+        <li>Divide by $N$: $\bar r = \dfrac{3\%}{5} = 0.6\%$.</li>
+      </ol>
+      <div class="result">Average return per trade = <strong>0.6%</strong>. Positive on average, so the edge is slightly profitable before costs.</div>
+    </div>
+
+    <h3>Information coefficient (IC)</h3>
+    <p>The IC measures how well a signal's <em>predictions</em> line up with the <em>actual</em> returns that followed — it is the correlation between the two.</p>
+    <div class="formula">
+      <span class="label">Information coefficient</span>
+      $$ \text{IC} = \operatorname{corr}(\text{predicted},\ \text{actual}) \in [-1, 1] $$
+    </div>
+    <p>An IC near $0$ means the signal is no better than random. Closer to $+1$ means strong predictive power; a negative IC means the signal is predicting the wrong direction. In practice even a small positive IC, applied across many assets, is valuable.</p>
+
+    <h3>Stability, decay &amp; costs</h3>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧱</span><h4>Signal stability</h4><p>Does the signal hold up across different market <em>regimes</em>? Strategies behave differently in calm vs volatile periods.</p></div>
+      <div class="card"><span class="ic">⏳</span><h4>Signal decay</h4><p>Alpha weakens as markets adapt and others copy the edge — it can fade or disappear over time.</p></div>
+      <div class="card"><span class="ic">💸</span><h4>Transaction costs</h4><p>Spread, commissions and slippage eat into every trade and can erase a paper edge.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why signals fail</div>
+      <p>The usual killers are <strong>overfitting</strong> (fitting noise instead of a real pattern), <strong>changing markets</strong>, and <strong>transaction costs</strong>. Every strategy has drawdowns; the honest question is always: <em>is this signal real, or just random?</em></p>
+    </div>
+
+    <h3>Volume spike detection</h3>
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Detecting a volume spike</div>
+      <ol class="steps">
+        <li>Today's volume $V_t = 5.0\text{M}$ shares.</li>
+        <li>The 20-day average volume $\operatorname{avg}(V) = 2.0\text{M}$ shares.</li>
+        <li>Volume ratio: $\text{VR} = \dfrac{5.0}{2.0} = 2.5$.</li>
+        <li>Compare to the threshold (e.g. $2$): since $2.5 > 2$, the spike condition is met.</li>
+      </ol>
+      <div class="result">VR = <strong>2.5</strong> &gt; 2 → <strong>spike confirmed</strong>. Unusual volume may flag institutional activity worth investigating.</div>
+    </div>
+
+    <h3>Generating a momentum signal</h3>
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> MA-crossover signal logic</div>
+      <ol class="steps">
+        <li>Compute the short moving average: $\text{MA}_{short} = 102$.</li>
+        <li>Compute the long moving average: $\text{MA}_{long} = 100$.</li>
+        <li>Apply the rule: is $\text{MA}_{short} > \text{MA}_{long}$? Here $102 > 100$ is true.</li>
+      </ol>
+      <div class="result">Condition satisfied → signal = <strong>BUY</strong>. The short-term trend is leading the long-term trend.</div>
+    </div>
+
+    <h2>The quant research pipeline</h2>
+    <p>Producing a signal is not a one-shot event — it is a disciplined, iterative pipeline. Most ideas die somewhere along the way, and that filtering <em>is</em> the research.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  I([Idea]) --> H([Hypothesis])
+  H --> D([Data])
+  D --> F([Features])
+  F --> S([Signals])
+  S --> B([Backtest])
+  B --> V([Validation])
+  V -->|Robust| OK([Deploy])
+  V -.->|Fails| It([Iterate])
+  It -.-> H
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class I,H,D,F,S,B,V,It s
+  class OK d
+      </pre>
+      <span class="cap">Idea → Hypothesis → Data → Features → Signals → Backtest → Validation → Iteration. The dashed loop is where most strategies are rejected and refined.</span>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Stage</th><th>What happens</th></tr></thead>
+      <tbody>
+        <tr><td>Idea</td><td>Research begins with an observation about how markets behave.</td></tr>
+        <tr><td>Hypothesis</td><td>Turn the observation into a testable market assumption.</td></tr>
+        <tr><td>Data</td><td>Collect clean inputs: OHLCV, volume, macro data.</td></tr>
+        <tr><td>Features</td><td>Transform raw data into predictive inputs (returns, volatility, volume ratio).</td></tr>
+        <tr><td>Signals</td><td>Convert features into explicit BUY / SELL logic.</td></tr>
+        <tr><td>Backtest</td><td>Apply the strategy rules on historical data.</td></tr>
+        <tr><td>Validation</td><td>Test robustness across different market conditions.</td></tr>
+        <tr><td>Iteration</td><td>Improve, retest, and repeat — or discard.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h3>The researcher's mindset</h3>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> How good quants think</div>
+      <p>A strong researcher is <strong>skeptical</strong> (assumes a pattern is noise until proven otherwise), <strong>experimental</strong> (tests ideas rather than trusting stories), and <strong>data-driven</strong> (lets evidence decide). The supporting traits: <strong>curious, disciplined and patient</strong>. Most ideas fail — from no predictive power or from crowding — and accepting that is part of the craft.</p>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A signal has a 40% hit rate. Is it automatically useless?</summary>
+      <div class="ans">No. Hit rate ignores the <em>size</em> of wins and losses. A 40% hit rate with large average wins and small average losses can still have a positive average return per trade. Always read hit rate together with average return, not alone.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Today's volume is 5.0M and the 20-day average is 2.0M. Spike?</summary>
+      <div class="ans">$\text{VR} = 5.0 / 2.0 = 2.5$. With a threshold of $2$, $2.5 > 2$, so yes — a volume spike is confirmed, which may indicate institutional activity.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why does alpha decay over time?</summary>
+      <div class="ans">As other participants discover and trade the same edge, the inefficiency gets arbitraged away (crowding), and markets change regime. The pattern that once predicted returns weakens until it no longer pays for its transaction costs.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Alpha = predictive edge beyond the benchmark</strong>, and it is always <strong>probabilistic</strong>.</li>
+        <li>Signal families: <strong>momentum, mean reversion, breakout, volume, cross-sectional</strong>.</li>
+        <li>Feature engineering turns raw data into inputs; <strong>combine weak signals</strong> for robustness.</li>
+        <li>Evaluate with <strong>hit rate, average return, IC, stability and decay</strong> — net of transaction costs.</li>
+        <li>Research is an <strong>iterative loop</strong>; a good researcher is skeptical, experimental and data-driven.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="03-financial-time-series.html"><div class="dir">← Previous</div><div class="ttl">Financial Time Series for Traders</div></a>
+      <a class="next" href="05-backtesting-biases.html"><div class="dir">Next →</div><div class="ttl">Backtesting Systems &amp; Biases</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 4 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2 · Market Microstructure &amp; OHLCV Data</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">2</span> Module 02</span>
+      <h1>Market Microstructure &amp; OHLCV Data</h1>
+      <p class="lede">Where prices actually come from — the markets, the players, the data we record, and the mechanics of what happens the instant you press BUY.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Financial Markets &amp; Market Data</span>
+        <span class="badge">Source: Lesson 2</span>
+        <span class="badge teal">Foundational</span>
+      </div>
+    </div>
+
+    <h2>Why financial markets exist</h2>
+    <p>A financial market is simply a place — today almost always an electronic exchange — where buyers and sellers meet to trade assets. Markets are not background scenery for a quant; they are the <strong>environment your strategy lives in</strong>, and every edge you find is really a statement about how this environment behaves.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Four jobs markets do</div>
+      <ul>
+        <li><strong>Capital allocation</strong> — channel savings toward companies and projects that can use them.</li>
+        <li><strong>Price discovery</strong> — aggregate everyone's information into a single, continuously updated price.</li>
+        <li><strong>Liquidity</strong> — let participants convert assets to cash (and back) quickly and cheaply.</li>
+        <li><strong>Risk transfer</strong> — move risk from those who want to avoid it (hedgers) to those willing to bear it (speculators).</li>
+      </ul>
+    </div>
+    <p>Quant trading is profitable precisely because these jobs are done <em>imperfectly</em>: prices briefly drift from fair value, liquidity dries up at the wrong moment, and information takes time to spread. Those frictions are the raw material of alpha.</p>
+
+    <h2>Market participants</h2>
+    <p>Every price is the outcome of many different players with conflicting goals and time horizons. Knowing who is on the other side of your trade is the first step in microstructure.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧑‍💻</span><h4>Retail</h4><p>Individual investors trading their own money through apps and brokers. Small size, less informed flow.</p></div>
+      <div class="card"><span class="ic">🏦</span><h4>Institutions</h4><p>Pension funds, mutual funds and asset managers moving large, slow, long-horizon positions.</p></div>
+      <div class="card"><span class="ic">🎯</span><h4>Hedge funds</h4><p>Active speculators chasing returns with leverage and varied strategies, including quant funds.</p></div>
+      <div class="card"><span class="ic">🔁</span><h4>Market makers</h4><p>Quote both bid and ask continuously, earning the spread for supplying liquidity.</p></div>
+      <div class="card"><span class="ic">⚡</span><h4>HFT firms</h4><p>Ultra-fast automated traders competing on microseconds — often the market makers of modern venues.</p></div>
+      <div class="card"><span class="ic">🤝</span><h4>Brokers</h4><p>Intermediaries that route client orders to exchanges; they connect participants to the venue.</p></div>
+    </div>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> Liquidity takers vs makers</div>
+      <p>A useful split: <strong>makers</strong> post resting orders and wait (market makers, patient institutions), while <strong>takers</strong> hit existing quotes for immediate execution (impatient hedge funds, retail). Makers are paid the spread; takers pay it.</p>
+    </div>
+
+    <h2>Asset classes</h2>
+    <p>The same microstructure ideas apply across markets, but each asset class has its own quirks of liquidity, hours and instruments.</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Asset class</th><th>What trades</th><th>Notes for a quant</th></tr></thead>
+      <tbody>
+        <tr><td>Equities</td><td>Company shares (stocks)</td><td>Most studied; deep, centralized, well-documented data.</td></tr>
+        <tr><td>Fixed income</td><td>Government &amp; corporate bonds</td><td>Often over-the-counter; pricing is yield-driven.</td></tr>
+        <tr><td>FX</td><td>Currency pairs (e.g. EUR/USD)</td><td>Largest market by volume; trades nearly 24 hours.</td></tr>
+        <tr><td>Commodities</td><td>Oil, gold, grains, metals</td><td>Strong seasonality and physical-delivery rules.</td></tr>
+        <tr><td>Derivatives</td><td>Futures, options, swaps</td><td>Value derived from an underlying; key for hedging and leverage.</td></tr>
+        <tr><td>Crypto</td><td>Bitcoin, Ether, tokens</td><td>24/7, fragmented venues, high volatility.</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>OHLCV data</h2>
+    <p>Raw markets produce a continuous stream of individual trades. To make this tractable, we <strong>bucket trades into time bars</strong> (one minute, one hour, one day) and summarize each bucket with five numbers: <strong>OHLCV</strong>. This is the most common format you will load in any backtest.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🟢</span><h4>Open</h4><p>The <strong>first</strong> traded price in the bar's time window.</p></div>
+      <div class="card"><span class="ic">🔺</span><h4>High</h4><p>The <strong>highest</strong> price traded during the window.</p></div>
+      <div class="card"><span class="ic">🔻</span><h4>Low</h4><p>The <strong>lowest</strong> price traded during the window.</p></div>
+      <div class="card"><span class="ic">🔴</span><h4>Close</h4><p>The <strong>final</strong> traded price before the window ends.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Volume</h4><p>Total quantity traded — a proxy for <strong>activity and liquidity</strong>.</p></div>
+      <div class="card"><span class="ic">🕒</span><h4>Timestamp</h4><p>The bar's interval, so bars line up into a time series.</p></div>
+    </div>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Volume</div>
+      <p><strong>Volume</strong> is the number of units (shares, contracts, coins) traded in the bar. High volume usually signals genuine interest and <em>better liquidity</em>, meaning you can trade larger size with less price disruption. Low-volume bars are easy to push around and their prices are less reliable.</p>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Time</th><th>Open</th><th>High</th><th>Low</th><th>Close</th><th>Volume</th></tr></thead>
+      <tbody>
+        <tr><td>09:30</td><td>100.00</td><td>100.40</td><td>99.80</td><td>100.25</td><td>12,400</td></tr>
+        <tr><td>09:31</td><td>100.25</td><td>100.60</td><td>100.10</td><td>100.15</td><td>9,800</td></tr>
+        <tr><td>09:32</td><td>100.15</td><td>100.30</td><td>99.90</td><td>99.95</td><td>15,200</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Notice each bar's <strong>Open equals the previous Close</strong> only approximately — gaps appear when trading is thin or news hits between bars. Real trading systems store millions of these rows; they are the input to nearly every signal you will build.</p>
+
+    <h2>Microstructure: what happens when you press BUY</h2>
+    <p>OHLCV is a <em>summary</em>. Underneath it sits the <strong>order book</strong> — the live list of every resting buy and sell order. When you press BUY with a market order, you are not buying from "the market" in the abstract; you are matched against the <strong>cheapest resting sell orders</strong> until your quantity is filled.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Bid, Ask &amp; Spread</div>
+      <ul>
+        <li><strong>Bid</strong> — the <em>highest</em> price any buyer is currently willing to pay.</li>
+        <li><strong>Ask</strong> (offer) — the <em>lowest</em> price any seller is currently willing to accept.</li>
+        <li><strong>Spread</strong> — the gap between them, $\text{Ask}-\text{Bid}$. You buy at the ask and sell at the bid, so the spread is a <em>transaction cost</em> you pay just to round-trip.</li>
+      </ul>
+    </div>
+    <p>A market BUY "crosses the spread": it lifts the best ask. The diagram below traces that match.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  U([You press BUY]) --> M{Order type}
+  M -->|Market order| X([Cross the spread])
+  M -->|Limit order| R([Rest in book])
+  X --> A([Match best Ask])
+  A --> F([Filled immediately])
+  R --> W([Wait at your price])
+  W -.->|Seller arrives| F
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class U,M,X,R,A,W s
+  class F d
+      </pre>
+      <span class="cap">A market BUY is matched against resting sell orders at the best ask; a limit BUY instead waits in the book until a seller meets its price.</span>
+    </div>
+
+    <h3>The bid, ask and mid price</h3>
+    <p>From the top of the book we derive the prices quants quote constantly. The mid price is the fair-value reference; the spread measures the cost of immediacy.</p>
+    <div class="formula">
+      <span class="label">Spread</span>
+      $$ \text{Spread}=\text{Ask}-\text{Bid} $$
+    </div>
+    <div class="formula">
+      <span class="label">Mid price</span>
+      $$ \text{Mid}=\frac{\text{Bid}+\text{Ask}}{2} $$
+    </div>
+    <div class="formula">
+      <span class="label">Spread in basis points</span>
+      $$ \text{Spread (bps)}=\frac{\text{Spread}}{\text{Mid}}\times 10000 $$
+    </div>
+    <p>Quoting the spread in <strong>basis points</strong> (1 bp $= 0.01\%$) lets you compare a \$0.10 spread on a \$100 stock against a \$5 spread on a \$5,000 stock fairly: it normalizes by price.</p>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Spread, mid and bps</div>
+      <ol class="steps">
+        <li>The book shows Bid $=\$100.10$ and Ask $=\$100.20$.</li>
+        <li>Spread: $\text{Spread}=100.20-100.10=\$0.10$.</li>
+        <li>Mid: $\text{Mid}=\dfrac{100.10+100.20}{2}=\$100.15$.</li>
+        <li>In bps: $\dfrac{0.10}{100.15}\times 10000 \approx 9.99$.</li>
+      </ol>
+      <div class="result">Spread = <strong>\$0.10</strong>, mid = <strong>\$100.15</strong>, ≈ <strong>9.99 bps</strong>. Every immediate round-trip costs you about ten basis points before fees.</div>
+    </div>
+
+    <h2>Liquidity, order types &amp; slippage</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Liquidity</div>
+      <p><strong>Liquidity</strong> is the ability to trade <em>size</em> without moving the price significantly. A liquid market has tight spreads and deep resting orders at each level, so a large order can be absorbed; an illiquid market lurches on the same order.</p>
+    </div>
+    <p>How you interact with the book is your choice of <strong>order type</strong>, and it is a direct trade-off between speed and price.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">⚡</span><h4>Market order</h4><p><strong>Execution priority.</strong> Trade now at whatever prices are available. You cross the spread and accept the cost of immediacy. Fill is guaranteed; price is not.</p></div>
+      <div class="card"><span class="ic">🎯</span><h4>Limit order</h4><p><strong>Price priority.</strong> Specify the worst price you will accept; the order rests in the book until matched. Price is guaranteed; the fill is not (it may never trade).</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Slippage &amp; market impact</div>
+      <p>A large market order eats through the best level, then the next, then the next — it <strong>walks the book</strong>. <strong>Slippage</strong> is the gap between the price you expected (the quote) and the average price you actually got. <strong>Market impact</strong> is your own order pushing the price against you. Both grow with order size and shrink with liquidity, which is why big institutions slice orders into small pieces.</p>
+    </div>
+
+    <h3>Why a big order costs more than the quote</h3>
+    <p>Suppose only part of your desired size sits at the best ask. The rest fills at worse prices deeper in the book, raising your average cost.</p>
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Slippage on a 1,000-share buy</div>
+      <ol class="steps">
+        <li>You want to buy 1,000 shares. The quote (best ask) is \$100.20.</li>
+        <li>Only 500 shares are available at \$100.20; the next 500 rest at \$100.30.</li>
+        <li>Total cost: $500\times100.20 + 500\times100.30 = 50100 + 50150 = \$100{,}250$.</li>
+        <li>Average fill: $\dfrac{100{,}250}{1000}=\$100.25$.</li>
+        <li>Slippage vs the \$100.20 quote: $100.25-100.20=\$0.05$ per share.</li>
+      </ol>
+      <div class="result">Average fill <strong>\$100.25</strong> — a slippage of <strong>\$0.05/share</strong> ( = \$50 total) caused purely by walking the book. The displayed quote was never the price you actually paid for the full size.</div>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: What does OHLCV stand for, and which value is the liquidity proxy?</summary>
+      <div class="ans"><strong>O</strong>pen (first price), <strong>H</strong>igh, <strong>L</strong>ow, <strong>C</strong>lose (final price) and <strong>V</strong>olume. Volume is the activity / liquidity proxy: more volume generally means tighter spreads and the ability to trade larger size with less impact.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Which order type guarantees execution, and what do you give up for it?</summary>
+      <div class="ans">A <strong>market order</strong> guarantees execution (it crosses the spread and takes whatever prices exist), but you give up price certainty — you pay the spread and risk slippage. A <strong>limit order</strong> guarantees price but not that it will ever fill.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Bid \$50.00, Ask \$50.10. What is the spread in bps?</summary>
+      <div class="ans">Spread $=50.10-50.00=\$0.10$. Mid $=\dfrac{50.00+50.10}{2}=\$50.05$. In bps $=\dfrac{0.10}{50.05}\times10000\approx 19.98$ bps — nearly double the earlier \$100 example, because the same \$0.10 spread is a bigger fraction of a cheaper price.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li>Markets exist for <strong>capital allocation, price discovery, liquidity and risk transfer</strong>; their imperfections are where alpha lives.</li>
+        <li><strong>OHLCV</strong> bars summarize raw trades: Open / High / Low / Close prices plus Volume (the liquidity proxy).</li>
+        <li>Underneath sits the <strong>order book</strong>: Bid (best buyer), Ask (best seller), Spread $=$ Ask $-$ Bid is a transaction cost, Mid $=$ their average.</li>
+        <li><strong>Market orders</strong> take liquidity (execution priority); <strong>limit orders</strong> provide it (price priority).</li>
+        <li>Large orders <strong>walk the book</strong>, causing slippage and market impact — execution quality is part of the strategy, not an afterthought.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="01-intro-quant-research.html"><div class="dir">← Prev</div><div class="ttl">Intro to Quant Research &amp; Workflow</div></a>
+      <a class="next" href="03-financial-time-series.html"><div class="dir">Next →</div><div class="ttl">Financial Time Series for Traders</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 2 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

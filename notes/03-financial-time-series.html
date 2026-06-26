@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 3 · Financial Time Series for Traders</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">3</span> Module 03</span>
+      <h1>Financial Time Series for Traders</h1>
+      <p class="lede">How markets turn time into data — and how returns, volatility and moving averages let a quant measure movement, quantify uncertainty and separate signal from noise.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Quantitative Analysis Fundamentals</span>
+        <span class="badge">Source: Lecture 3</span>
+        <span class="badge amber">Numerics-heavy</span>
+      </div>
+    </div>
+
+    <h2>What is a financial time series?</h2>
+    <p>A <strong>financial time series</strong> is simply data <em>indexed by time</em>: a sequence of observations recorded at successive moments — every second, minute, hour or day. Markets never stop generating it. Each trade, quote and tick is stamped with a time, so a price chart is just a time series drawn on a screen.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Time series</div>
+      <p>A <strong>time series</strong> is an ordered collection of values $P_1, P_2, \dots, P_t$ where the index $t$ is time. Order matters: shuffling the observations destroys the information, because the whole point is how each value relates to the ones before it.</p>
+    </div>
+    <p>Markets generate <strong>continuous</strong> streams of this data. A quant's first job is to treat that stream as a dataset — something to measure, transform and model — rather than a flickering chart to react to emotionally.</p>
+
+    <h2>Prices vs returns</h2>
+    <p>Raw prices are awkward to compare. A \$5 move means something very different for a \$10 stock than for a \$1,000 stock. <strong>Returns</strong> fix this by expressing each move as a <em>fraction</em> of the starting price, so movements are normalized and assets become directly comparable.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Why returns, not prices</div>
+      <p>Returns <strong>normalize movement</strong>: a 5% gain is 5% whether the stock costs \$10 or \$1,000. This lets us compare assets fairly, add them into portfolios, and build statistics (mean, volatility) that are stable over time.</p>
+    </div>
+
+    <h3>Simple return</h3>
+    <p>The simple (arithmetic) return is the change in price divided by the old price:</p>
+    <div class="formula">
+      <span class="label">Simple return</span>
+      $$ r_t = \dfrac{P_t - P_{t-1}}{P_{t-1}} $$
+    </div>
+
+    <h3>Log return</h3>
+    <p>Log (continuously compounded) returns take the natural log of the price ratio. They are convenient because they <strong>add over time</strong> instead of compounding multiplicatively, and they are nearly identical to simple returns for small moves.</p>
+    <div class="formula">
+      <span class="label">Log return</span>
+      $$ r_t = \ln\!\left(\dfrac{P_t}{P_{t-1}}\right) $$
+    </div>
+
+    <h3>Cumulative return</h3>
+    <p>To combine many periods of simple returns into one total figure, chain the growth factors $(1 + r_t)$ and subtract 1:</p>
+    <div class="formula">
+      <span class="label">Cumulative return over a window</span>
+      $$ R_{\text{cum}} = \prod_t (1 + r_t) - 1 $$
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example (a)</span> Simple return from \$100 to \$105</div>
+      <ol class="steps">
+        <li>Old price $P_{t-1} = 100$, new price $P_t = 105$.</li>
+        <li>Apply the formula: $r_t = \dfrac{105 - 100}{100}$.</li>
+        <li>Compute the numerator: $105 - 100 = 5$, then divide: $\dfrac{5}{100} = 0.05$.</li>
+      </ol>
+      <div class="result">Simple return = <strong>0.05 = 5%</strong>.</div>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example (b)</span> Log return for the same move</div>
+      <ol class="steps">
+        <li>Same prices: $P_{t-1} = 100$, $P_t = 105$, so the ratio is $\dfrac{105}{100} = 1.05$.</li>
+        <li>Take the natural log: $r_t = \ln(1.05)$.</li>
+        <li>Evaluate: $\ln(1.05) \approx 0.0488$.</li>
+      </ol>
+      <div class="result">Log return ≈ <strong>0.0488 = 4.88%</strong> — slightly below the 5% simple return, as expected for a gain (log returns are always a touch smaller for positive moves).</div>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example (c)</span> Cumulative return: +10% then −5%</div>
+      <ol class="steps">
+        <li>Day 1 return $r_1 = +10\% = 0.10$, day 2 return $r_2 = -5\% = -0.05$.</li>
+        <li>Form the growth factors: $(1 + 0.10) = 1.10$ and $(1 - 0.05) = 0.95$.</li>
+        <li>Multiply: $1.10 \times 0.95 = 1.045$.</li>
+        <li>Subtract 1: $1.045 - 1 = 0.045$.</li>
+      </ol>
+      <div class="result">Cumulative return = <strong>0.045 = 4.5%</strong>. Note it is <em>not</em> simply $10\% - 5\% = 5\%$: gains and losses compound, so order and base matter.</div>
+    </div>
+
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Returns don't just add up</div>
+      <p>A +10% then −5% is <strong>4.5%</strong>, not 5%. And a +50% followed by −50% leaves you at $1.5 \times 0.5 = 0.75$, a <strong>25% loss</strong>, not break-even. This asymmetry is why drawdowns hurt so much.</p>
+    </div>
+
+    <h2>Understanding volatility</h2>
+    <p><strong>Volatility</strong> measures how much returns fluctuate around their average. It is the statistical fingerprint of <em>uncertainty</em>: higher volatility means wider swings, less predictability and more risk.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Volatility</div>
+      <p><strong>Volatility</strong> is the variability of returns, measured as their standard deviation. Higher volatility = larger typical deviations from the mean = higher uncertainty. It says nothing about <em>direction</em> — only about the <em>size</em> of the swings.</p>
+    </div>
+
+    <p>We first need the mean (average) return over the sample:</p>
+    <div class="formula">
+      <span class="label">Mean return</span>
+      $$ \bar r = \dfrac{1}{n}\sum_{i=1}^{n} r_i $$
+    </div>
+    <p>Then volatility is the <strong>sample standard deviation</strong> of returns — using $n-1$ in the denominator (Bessel's correction) because we estimated the mean from the same data:</p>
+    <div class="formula">
+      <span class="label">Rolling / sample volatility</span>
+      $$ \sigma = \sqrt{\dfrac{1}{n-1}\sum_{i=1}^{n} (r_i - \bar r)^2} $$
+    </div>
+    <p>Daily volatility is scaled to an annual figure by multiplying by $\sqrt{252}$ — the square-root-of-time rule, where 252 is the number of trading days in a year:</p>
+    <div class="formula">
+      <span class="label">Annualized volatility</span>
+      $$ \sigma_{\text{ann}} = \sigma_{\text{daily}}\,\sqrt{252} $$
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example (e)</span> Rolling volatility of returns [2%, −1%, 3%, −2%, 1%]</div>
+      <ol class="steps">
+        <li>List the returns as decimals: $0.02,\ -0.01,\ 0.03,\ -0.02,\ 0.01$, with $n = 5$.</li>
+        <li><strong>Mean:</strong> $\bar r = \dfrac{2 - 1 + 3 - 2 + 1}{5}\% = \dfrac{3}{5}\% = 0.6\%$.</li>
+        <li><strong>Deviations</strong> from the mean (in %): $1.4,\ -1.6,\ 2.4,\ -2.6,\ 0.4$.</li>
+        <li><strong>Squared deviations</strong> (in %²): $1.96,\ 2.56,\ 5.76,\ 6.76,\ 0.16$.</li>
+        <li><strong>Sum of squares:</strong> $1.96 + 2.56 + 5.76 + 6.76 + 0.16 = 17.2$ (%²).</li>
+        <li><strong>Sample variance:</strong> divide by $n - 1 = 4$: $\sigma^2 = \dfrac{17.2}{4} = 4.3$ (%²).</li>
+        <li><strong>Volatility:</strong> $\sigma = \sqrt{4.3} \approx 2.07\%$.</li>
+      </ol>
+      <div class="result">Daily volatility $\sigma \approx \mathbf{2.07\%}$. Annualized: $2.07\% \times \sqrt{252} \approx 2.07\% \times 15.87 \approx \mathbf{32.9\%}$.</div>
+    </div>
+
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> Exam tip — sample vs population</div>
+      <p>Use $n-1$ for <strong>sample</strong> standard deviation (the default in rolling-volatility questions and in pandas <code>.std()</code>). If a question explicitly says "population", divide by $n$ instead. Watch the wording.</p>
+    </div>
+
+    <h2>Moving averages: smoothing noisy prices</h2>
+    <p>Raw price series are jagged with noise. A <strong>moving average</strong> smooths them by averaging the last $n$ observations, revealing the underlying trend. The <strong>simple moving average</strong> (SMA) over a window of length $n$ is:</p>
+    <div class="formula">
+      <span class="label">Simple moving average</span>
+      $$ \text{SMA}_n = \dfrac{1}{n}\sum_{i=0}^{n-1} P_{t-i} $$
+    </div>
+    <p>Shorter windows (e.g. <strong>20-day</strong>) react fast but stay noisy; longer windows (e.g. <strong>50-day</strong>) are smoother but lag. Comparing the two is the basis of many trend signals: when the fast average crosses above the slow one, momentum is turning up.</p>
+
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Window</th><th>Reacts</th><th>Smoothness</th><th>Typical use</th></tr></thead>
+      <tbody>
+        <tr><td>20-day SMA</td><td>Fast (short lag)</td><td>Noisier</td><td>Catch turns early, short-term trend</td></tr>
+        <tr><td>50-day SMA</td><td>Slow (more lag)</td><td>Smoother</td><td>Confirm the broader trend</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example (d)</span> 3-day SMA of prices [10, 12, 14, 16, 18]</div>
+      <ol class="steps">
+        <li>Window length $n = 3$, so each SMA averages three consecutive prices.</li>
+        <li><strong>First window</strong> [10, 12, 14]: $\dfrac{10 + 12 + 14}{3} = \dfrac{36}{3} = 12$.</li>
+        <li><strong>Slide one step</strong> to [12, 14, 16]: $\dfrac{12 + 14 + 16}{3} = \dfrac{42}{3} = 14$.</li>
+        <li><strong>Slide again</strong> to [14, 16, 18] (the latest window): $\dfrac{14 + 16 + 18}{3} = \dfrac{48}{3} = 16$.</li>
+      </ol>
+      <div class="result">The SMA series is <strong>12 → 14 → 16</strong>. The latest 3-day SMA is <strong>16</strong>. Notice the average drops the oldest price and adds the newest as the window rolls forward.</div>
+    </div>
+
+    <h2>Rolling windows: statistics over a sliding window</h2>
+    <p>Both the SMA and rolling volatility are <strong>rolling statistics</strong>: you fix a window width, compute a statistic, then slide the window one step at a time across the series. Each step produces one new output value, so a single price series spawns a smooth derived series.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  subgraph SERIES[Price series P&#8321; … P&#8324;&#8331;]
+    P1[P&#8321;]:::s --> P2[P&#8322;]:::s --> P3[P&#8323;]:::s --> P4[P&#8324;]:::s --> P5[P&#8325;]:::s
+  end
+  W1["Window {P&#8321;,P&#8322;,P&#8323;}"]:::d --> S1[SMA / &#963; #1]:::d
+  W2["Window {P&#8322;,P&#8323;,P&#8324;}"]:::d --> S2[SMA / &#963; #2]:::d
+  W3["Window {P&#8323;,P&#8324;,P&#8325;}"]:::d --> S3[SMA / &#963; #3]:::d
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+      </pre>
+      <span class="cap">A fixed-width window slides one step at a time. Each position yields one rolling statistic (mean, SMA, or volatility), turning a price series into a smoothed derived series.</span>
+    </div>
+
+    <h2>From prices to returns: the core transformation</h2>
+    <p>Almost every analysis starts by converting the price series into a return series, then deriving statistics from the returns. This pipeline is the backbone of the lab session.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Raw price series P_t]):::s --> B([Compute returns r_t]):::s
+  B --> C([Mean return r&#772;]):::d
+  B --> D([Rolling volatility &#963;]):::d
+  A --> E([Moving averages SMA]):::d
+  C --> F([Signal vs noise:<br/>trend or mean reversion?]):::s
+  D --> F
+  E --> F
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+      </pre>
+      <span class="cap">Prices feed returns; returns feed mean and volatility; prices also feed moving averages. Together they let a researcher decide whether a move is signal or noise.</span>
+    </div>
+
+    <h2>Trend following vs mean reversion</h2>
+    <p>Two opposing intuitions explain most price behaviour, and a quant must decide which regime an asset is in.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">📈</span><h4>Trend following</h4><p>Momentum strategies <strong>follow trends</strong>. Strong, persistent moves may continue as buying attracts more buying. Rising fast SMA over slow SMA is a classic trend cue.</p></div>
+      <div class="card"><span class="ic">↩️</span><h4>Mean reversion</h4><p>Markets sometimes <strong>overreact</strong>. After an extreme move, prices may snap back toward their normal level (the moving average) as emotions cool.</p></div>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Same data, opposite bets</div>
+      <p>A price far <em>above</em> its 50-day SMA is bullish to a <strong>trend follower</strong> (momentum is strong) but bearish to a <strong>mean reverter</strong> (it is stretched and due to fall back). The edge lies in knowing which regime currently holds.</p>
+    </div>
+
+    <h2>Randomness and noise</h2>
+    <p>Not every wiggle means something. Much of short-term price movement is <strong>noise</strong> — random fluctuation with no predictive content. The researcher's hardest job is distinguishing genuine <strong>signal</strong> from noise.</p>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Don't trade the noise</div>
+      <p>If you react to every tick, you will overtrade, pay costs and chase ghosts. Smoothing (moving averages) and statistical thresholds (volatility bands) exist precisely to filter noise so only meaningful moves trigger a decision.</p>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A stock goes \$50 → \$56. What is the simple return?</summary>
+      <div class="ans">$r = \dfrac{56 - 50}{50} = \dfrac{6}{50} = 0.12 = \mathbf{12\%}$. Always divide the change by the <em>old</em> price.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why is +20% then −20% a loss, not break-even?</summary>
+      <div class="ans">Growth factors compound: $1.20 \times 0.80 = 0.96$, a $0.96 - 1 = \mathbf{-4\%}$ cumulative return. The −20% applies to a larger base than the +20% did, so you end up below where you started.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why do we annualize daily volatility with $\sqrt{252}$ rather than $\times 252$?</summary>
+      <div class="ans">Variance scales linearly with time, so over 252 days variance is $252\,\sigma_{\text{daily}}^2$. Volatility is the square root of variance, so it scales with $\sqrt{252}$, giving $\sigma_{\text{ann}} = \sigma_{\text{daily}}\sqrt{252}$.</div>
+    </details>
+
+    <h2>Lab, assignment & mini project</h2>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧪</span><h4>Lab session</h4><p>Compute returns, estimate volatility, and build moving averages from a real price series.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Assignment</h4><p>Build a financial market dashboard visualizing prices, returns and rolling statistics.</p></div>
+      <div class="card"><span class="ic">⚙️</span><h4>Mini project</h4><p>Implement a simple trend-following system using fast vs slow moving-average crossovers.</p></div>
+    </div>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li>A <strong>financial time series</strong> is data indexed by time; markets generate it continuously.</li>
+        <li><strong>Returns</strong> normalize price moves so assets are comparable: $r_t = \dfrac{P_t - P_{t-1}}{P_{t-1}}$.</li>
+        <li>Returns <strong>compound</strong>, they don't add: chain $(1 + r_t)$ for cumulative return.</li>
+        <li><strong>Volatility</strong> = standard deviation of returns = uncertainty; annualize with $\sqrt{252}$.</li>
+        <li><strong>Moving averages</strong> smooth noise; rolling stats slide a fixed window across the series.</li>
+        <li>Decide between <strong>trend following</strong> and <strong>mean reversion</strong>, and always separate signal from noise.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="02-market-microstructure-ohlcv.html"><div class="dir">← Prev</div><div class="ttl">Market Microstructure &amp; OHLCV Data</div></a>
+      <a class="next" href="04-alpha-signals.html"><div class="dir">Next →</div><div class="ttl">Alpha Signals &amp; Quant Research</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 3 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

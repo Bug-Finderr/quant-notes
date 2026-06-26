@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1 · Intro to Quant Research & Workflow</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">1</span> Module 01</span>
+      <h1>Introduction to Quant Research &amp; Workflow</h1>
+      <p class="lede">How modern trading firms replace intuition and news with data, probability and disciplined testing — and the five-stage loop every quant researcher runs.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Quant Research Workflow</span>
+        <span class="badge">Source: Lecture 1</span>
+        <span class="badge teal">Foundational</span>
+      </div>
+    </div>
+
+    <h2>What is quantitative trading?</h2>
+    <p>Quantitative ("quant") trading means <strong>using data to make trading decisions</strong>. Instead of reacting to a news headline or a gut feeling, a quant builds algorithms from measurable market patterns and lets a systematic process decide when to buy and sell.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Core idea</div>
+      <p>Quant trading replaces <em>emotion</em> with <em>systematic research</em>: data, probabilities, and testing drive every decision, so the same rule is applied consistently across thousands of opportunities.</p>
+    </div>
+    <p>The same data-driven logic powers systems you use daily — Netflix and YouTube recommendations, Google Maps traffic prediction. A trading system is just a prediction engine pointed at markets.</p>
+
+    <h2>Traditional vs quant trading</h2>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Traditional trading</th><th>Quant trading</th></tr></thead>
+      <tbody>
+        <tr><td>Decision basis</td><td>Intuition, news, experience</td><td>Data, probabilities, statistics</td></tr>
+        <tr><td>Consistency</td><td>Varies with mood / fatigue</td><td>Identical rule every time</td></tr>
+        <tr><td>Validation</td><td>"It felt right"</td><td>Backtested on history</td></tr>
+        <tr><td>Scale</td><td>A few positions</td><td>Hundreds of assets, automated</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Modern firms increasingly <strong>automate</strong> trading decisions. Why do markets exist at all? To let participants invest for future growth, speculate on prices, manage and hedge risk, and provide liquidity.</p>
+
+    <h2>What does a quant researcher do?</h2>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">📥</span><h4>Collect data</h4><p>Gather clean market data — prices, volume, quotes.</p></div>
+      <div class="card"><span class="ic">🔬</span><h4>Study patterns</h4><p>Find statistical regularities that may predict returns.</p></div>
+      <div class="card"><span class="ic">⚙️</span><h4>Build signals</h4><p>Turn patterns into explicit buy/sell rules.</p></div>
+      <div class="card"><span class="ic">🧪</span><h4>Backtest</h4><p>Test the rules on historical data before risking money.</p></div>
+      <div class="card"><span class="ic">📈</span><h4>Deploy</h4><p>Run live, then monitor and improve continuously.</p></div>
+      <div class="card"><span class="ic">🏛️</span><h4>Where</h4><p>Jane Street, Citadel, Two Sigma, Jump Trading, WorldQuant.</p></div>
+    </div>
+
+    <h2>The quant research workflow</h2>
+    <p>Research is a <strong>loop</strong>, not a straight line. Most ideas fail validation and send you back to the drawing board — that filtering <em>is</em> the job.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Collect Data]) --> B([Analyze Patterns])
+  B --> C([Build Signals])
+  C --> D([Backtest])
+  D -->|Edge confirmed| E([Deploy &amp; Monitor])
+  D -.->|Fails validation| B
+  E -.->|Performance decays| B
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E d
+      </pre>
+      <span class="cap">The five-stage research loop. Dashed arrows show the feedback that makes research iterative.</span>
+    </div>
+
+    <h2>Alpha: a statistical edge</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Alpha</div>
+      <p><strong>Alpha</strong> is a statistical <em>edge</em>: a signal that is right more often than chance, producing returns beyond the benchmark. No signal works 100% of the time — quant trading is fundamentally <strong>probabilistic</strong>.</p>
+    </div>
+    <p>If a signal is correct on 55% of trades with positive average profit, that small edge compounds across thousands of trades. We can frame the expected profit per trade as:</p>
+    <div class="formula">
+      <span class="label">Expected value per trade</span>
+      $$ \E[\text{profit}] = p \cdot W - (1-p)\cdot L $$
+    </div>
+    <p>where $p$ is the win probability, $W$ the average win and $L$ the average loss. A positive expectation, applied with discipline over many trades, is the entire game.</p>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Does a 55% signal make money?</div>
+      <ol class="steps">
+        <li>A momentum signal wins on $p = 0.55$ of trades. Average win $W = \$120$, average loss $L = \$100$.</li>
+        <li>Plug into the expectation: $\E[\text{profit}] = 0.55 \times 120 - 0.45 \times 100$.</li>
+        <li>Compute: $\E[\text{profit}] = 66 - 45 = 21$.</li>
+      </ol>
+      <div class="result">Expected profit ≈ <strong>$21 per trade</strong>. A modest edge, but over 1,000 trades that is ~$21,000 — this is why quants think in probabilities, not single bets.</div>
+    </div>
+
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Two classic edges</div>
+      <p><strong>Momentum</strong> — assets rising strongly may keep rising as trends attract buying pressure. <strong>Mean reversion</strong> — markets sometimes overreact, so prices may snap back toward normal levels as emotions cool.</p>
+    </div>
+
+    <h2>Why quant trading is hard</h2>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> The four headwinds</div>
+      <ul>
+        <li><strong>Markets evolve</strong> — yesterday's pattern can vanish.</li>
+        <li><strong>Competition is intense</strong> — other quants chase the same edges.</li>
+        <li><strong>Signals decay</strong> — alpha weakens as the market adapts to it.</li>
+        <li><strong>Transaction costs</strong> — fees, spread and slippage eat into profits.</li>
+      </ul>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A strategy wins only 45% of the time. Can it still be profitable?</summary>
+      <div class="ans">Yes. Profitability depends on <em>expectation</em>, not win rate. If the average win is much larger than the average loss (e.g. $W=\$300$, $L=\$100$), then $0.45\times300 - 0.55\times100 = 135 - 55 = \$80$ per trade — clearly profitable despite a sub-50% hit rate.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: What makes the research workflow a "loop" rather than a line?</summary>
+      <div class="ans">Backtests that fail validation send you back to analyze new patterns, and even deployed strategies decay over time and must be re-researched. The feedback arrows make research a continuous filtering process.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Quant Trading = Data + Research + Probability + Discipline.</strong></li>
+        <li>Good quant researchers think <strong>scientifically</strong> — hypothesis, test, iterate.</li>
+        <li>The goal is <strong>systematic</strong> decision-making, not perfect prediction.</li>
+        <li>Alpha is a probabilistic edge, never a guarantee.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="../index.html"><div class="dir">← Back</div><div class="ttl">Course index</div></a>
+      <a class="next" href="02-market-microstructure-ohlcv.html"><div class="dir">Next →</div><div class="ttl">Market Microstructure &amp; OHLCV Data</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 1 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

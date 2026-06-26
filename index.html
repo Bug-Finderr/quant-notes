@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quant Modelling [HFT] · Study Hub</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="#modules">Modules</a>
+  <a class="home" href="#exam">Exam</a>
+  <a class="home" href="#practice">Practice</a>
+  <a class="home" href="syllabus/Syllabus.pdf" target="_blank" rel="noopener">Syllabus</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<main class="home">
+  <section class="home-hero">
+    <span class="kicker">◈ Exam Study Hub</span>
+    <h1>Quantitative Modelling<br>for High-Frequency Trading</h1>
+    <p class="sub">Ten focused modules, two full mock exams, and a numerical formula sheet — built from the course slides and the official exam blueprint. Everything you need for the 100-mark paper.</p>
+    <div class="stat-row">
+      <div class="stat"><div class="n">10</div><div class="l">Modules</div></div>
+      <div class="stat"><div class="n">65</div><div class="l">Exam Qs</div></div>
+      <div class="stat"><div class="n">100</div><div class="l">Marks</div></div>
+      <div class="stat"><div class="n">120</div><div class="l">Minutes</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  F["Foundations · Modules 1-3"]
+  A["Alpha &amp; Evaluation · Modules 4-6"]
+  P["Application · Modules 7-10"]
+  F --> A --> P
+  classDef f fill:#eef2ff,stroke:#4f46e5,stroke-width:1.5px,color:#3730a3;
+  classDef a fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#5b21b6;
+  classDef p fill:#ecfdf5,stroke:#0d9488,stroke-width:1.5px,color:#0d9488;
+  class F f
+  class A a
+  class P p
+      </pre>
+      <span class="cap">Suggested learning path — foundations build into alpha &amp; evaluation, then real-world application.</span>
+    </div>
+  </section>
+
+  <section class="section" id="modules">
+    <div class="section-head">
+      <h2>Study modules</h2>
+      <p>Each page has worked numerical examples, LaTeX formulas and diagrams. Click to open.</p>
+    </div>
+    <div class="module-grid">
+      <a class="module-card" href="notes/01-intro-quant-research.html">
+        <div class="mc-top"><span class="mc-num">1</span><span class="mc-title">Intro to Quant Research &amp; Workflow</span></div>
+        <p class="mc-desc">What quants do: data over intuition, alpha as a probabilistic edge, and the five-stage research loop.</p>
+        <span class="mc-tag">Research Workflow</span>
+      </a>
+      <a class="module-card" href="notes/02-market-microstructure-ohlcv.html">
+        <div class="mc-top"><span class="mc-num">2</span><span class="mc-title">Market Microstructure &amp; OHLCV Data</span></div>
+        <p class="mc-desc">Participants, asset classes, OHLCV bars, bid/ask spread, liquidity, order types and slippage.</p>
+        <span class="mc-tag">Markets &amp; Data</span>
+      </a>
+      <a class="module-card" href="notes/03-financial-time-series.html">
+        <div class="mc-top"><span class="mc-num">3</span><span class="mc-title">Financial Time Series</span></div>
+        <p class="mc-desc">Simple &amp; log returns, cumulative returns, moving averages and rolling volatility — the numeric core.</p>
+        <span class="mc-tag">Analysis Fundamentals</span>
+      </a>
+      <a class="module-card" href="notes/04-alpha-signals.html">
+        <div class="mc-top"><span class="mc-num">4</span><span class="mc-title">Alpha Signals &amp; Quant Research</span></div>
+        <p class="mc-desc">Momentum, mean reversion, volume &amp; cross-sectional signals; hit rate, IC, signal decay and the pipeline.</p>
+        <span class="mc-tag">Alpha Signals</span>
+      </a>
+      <a class="module-card" href="notes/05-backtesting-biases.html">
+        <div class="mc-top"><span class="mc-num">5</span><span class="mc-title">Backtesting Systems &amp; Biases</span></div>
+        <p class="mc-desc">Look-ahead, survivorship and leakage; transaction costs, slippage and the backtest checklist.</p>
+        <span class="mc-tag">Quant Evaluation</span>
+      </a>
+      <a class="module-card" href="notes/06-statistical-arbitrage.html">
+        <div class="mc-top"><span class="mc-num">6</span><span class="mc-title">Statistical Arbitrage &amp; Pairs Trading</span></div>
+        <p class="mc-desc">Z-scores, stationarity, correlation vs cointegration and market-neutral spread trading.</p>
+        <span class="mc-tag">Alpha (advanced)</span>
+      </a>
+      <a class="module-card" href="notes/07-portfolio-risk.html">
+        <div class="mc-top"><span class="mc-num">7</span><span class="mc-title">Portfolio Construction &amp; Risk</span></div>
+        <p class="mc-desc">Diversification, correlation, Sharpe ratio, max drawdown, position sizing and exposure control.</p>
+        <span class="mc-tag">Risk &amp; Evaluation</span>
+      </a>
+      <a class="module-card" href="notes/08-machine-learning.html">
+        <div class="mc-top"><span class="mc-num">8</span><span class="mc-title">Machine Learning for Trading</span></div>
+        <p class="mc-desc">Features, train/test splits, overfitting, R², out-of-sample and walk-forward validation.</p>
+        <span class="mc-tag">Features &amp; Validation</span>
+      </a>
+      <a class="module-card" href="notes/09-infrastructure-kdb.html">
+        <div class="mc-top"><span class="mc-num">9</span><span class="mc-title">Quant Infrastructure &amp; KDB+/q</span></div>
+        <p class="mc-desc">Tick data, columnar databases, SQL↔q query mapping and VWAP analytics.</p>
+        <span class="mc-tag">Data Infrastructure</span>
+      </a>
+      <a class="module-card" href="notes/10-strategy-robustness.html">
+        <div class="mc-top"><span class="mc-num">10</span><span class="mc-title">Strategy Robustness &amp; Validation</span></div>
+        <p class="mc-desc">Market regimes, overfitting warning signs, walk-forward testing and deploy decisions.</p>
+        <span class="mc-tag">Quant Evaluation</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="exam">
+    <div class="section-head">
+      <h2>Exam structure</h2>
+      <p>One paper, three parts, all multiple-choice. Part C carries the most weight, so master the calculations.</p>
+    </div>
+    <div class="part-grid">
+      <div class="part-card">
+        <div class="pc-letter">PART A · SINGLE CHOICE</div>
+        <div class="pc-marks">30</div>
+        <div class="pc-name">30 questions × 1 mark</div>
+        <div class="pc-desc">Market concepts, data-analysis concepts, signal intuition, research workflow and quant terminology.</div>
+      </div>
+      <div class="part-card">
+        <div class="pc-letter">PART B · MULTIPLE CHOICE</div>
+        <div class="pc-marks">30</div>
+        <div class="pc-name">15 questions × 2 marks</div>
+        <div class="pc-desc">Signal identification, feature engineering, alpha-generation and signal-evaluation concepts, methodology.</div>
+      </div>
+      <div class="part-card">
+        <div class="pc-letter">PART C · NUMERICAL</div>
+        <div class="pc-marks">40</div>
+        <div class="pc-name">20 questions × 2 marks</div>
+        <div class="pc-desc">Returns, moving averages, rolling statistics, hit rate, average return, signal logic, volume spikes.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="practice">
+    <div class="section-head">
+      <h2>Practice exams</h2>
+      <p>Two full 65-question mock papers with instant scoring and worked solutions for every question.</p>
+    </div>
+    <div class="test-grid">
+      <a class="test-card" href="practice/practice-test-1.html">
+        <div class="tc-ic">📝</div>
+        <div><div class="tc-title">Practice Test 1</div><div class="tc-sub">65 questions · 100 marks · graded live</div></div>
+      </a>
+      <a class="test-card" href="practice/practice-test-2.html">
+        <div class="tc-ic">🎯</div>
+        <div><div class="tc-title">Practice Test 2</div><div class="tc-sub">65 questions · 100 marks · harder Part C</div></div>
+      </a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Quick formula reference</h2><p>The calculations Part C is built on.</p></div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Concept</th><th>Formula</th><th>Concept</th><th>Formula</th></tr></thead>
+      <tbody>
+        <tr><td>Simple return</td><td>$r_t = \dfrac{P_t - P_{t-1}}{P_{t-1}}$</td><td>Hit rate</td><td>$\dfrac{\#\text{wins}}{\#\text{trades}}$</td></tr>
+        <tr><td>Log return</td><td>$r_t = \ln\!\frac{P_t}{P_{t-1}}$</td><td>Avg return / trade</td><td>$\frac{1}{N}\sum r_i$</td></tr>
+        <tr><td>Moving average</td><td>$\text{SMA}_n = \frac{1}{n}\sum_{i=0}^{n-1} P_{t-i}$</td><td>Volume spike</td><td>$\dfrac{V_t}{\operatorname{avg}(V)}$</td></tr>
+        <tr><td>Volatility</td><td>$\sigma = \sqrt{\frac{1}{n-1}\sum (r_i-\bar r)^2}$</td><td>Z-score</td><td>$z = \dfrac{x-\mu}{\sigma}$</td></tr>
+        <tr><td>Sharpe ratio</td><td>$S = \dfrac{R_p - R_f}{\sigma_p}$</td><td>VWAP</td><td>$\dfrac{\sum P_i V_i}{\sum V_i}$</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">Quant Modelling [HFT] Study Hub · 10 modules · 2 mock exams · built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

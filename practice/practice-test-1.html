@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Practice Test 1 · Quant Modelling [HFT]</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+<script defer src="../assets/quiz.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<main class="content exam-page">
+  <div class="hero">
+    <span class="eyebrow"><span class="num">1</span> Practice Exam</span>
+    <h1>Practice Test 1</h1>
+    <p class="lede">A full 65-question mock exam covering the entire Quant Modelling / HFT syllabus — markets and microstructure, time-series analytics, alpha signals, backtesting, stat arb, risk and infrastructure.</p>
+    <div class="tags">
+      <span class="badge exam">65 Questions</span>
+      <span class="badge teal">100 Marks</span>
+      <span class="badge amber">120 Minutes</span>
+    </div>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> How to use this test</div>
+      <p>Click an option to <strong>lock your answer</strong> and instantly reveal the worked solution. The sticky score bar tracks marks earned and questions answered. Use <strong>Reveal all</strong> to show every answer at once, or <strong>Reset</strong> to start over.</p>
+    </div>
+  </div>
+
+  <div class="scorebar"><span>Score: <span class="s-val">0 / 100</span></span><div class="s-track"><div class="s-fill"></div></div><span class="s-count">0 / 65 answered</span><button class="btn-reveal">Reveal all</button><button class="btn-reset">Reset</button></div>
+
+  <!-- ============================ PART A ============================ -->
+  <section class="exam-part"><h2>Part A — Single Choice Questions</h2><div class="meta">30 questions · 1 mark each · 30 marks</div></section>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q1</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">In one sentence, what fundamentally distinguishes quantitative trading from traditional discretionary trading?</p>
+    <ul class="opts">
+      <li class="opt">It only trades cryptocurrencies and other new asset classes</li>
+      <li class="opt">It replaces intuition and news reaction with data, probability and systematic testing</li>
+      <li class="opt">It guarantees a profit on every individual trade it places</li>
+      <li class="opt">It avoids using any historical data when making decisions</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Quant trading uses measurable data and statistics to drive consistent, systematic decisions, replacing emotion and gut feeling. It is probabilistic, so it never guarantees individual trades.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q2</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">What is the correct order of the five-stage quant research workflow?</p>
+    <ul class="opts">
+      <li class="opt">Deploy → Backtest → Build signals → Analyze patterns → Collect data</li>
+      <li class="opt">Build signals → Collect data → Analyze patterns → Deploy → Backtest</li>
+      <li class="opt">Collect data → Analyze patterns → Build signals → Backtest → Deploy &amp; monitor</li>
+      <li class="opt">Analyze patterns → Collect data → Deploy → Build signals → Backtest</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> The loop runs Collect Data → Analyze Patterns → Build Signals → Backtest → Deploy &amp; Monitor, with feedback arrows sending failed backtests and decayed strategies back to analysis.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q3</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">"Alpha" in quantitative trading is best defined as:</p>
+    <ul class="opts">
+      <li class="opt">A statistical edge — a signal that is right more often than chance, producing returns beyond the benchmark</li>
+      <li class="opt">The total amount of leverage applied to a portfolio</li>
+      <li class="opt">A guarantee that a strategy will win on 100% of its trades</li>
+      <li class="opt">The fee a broker charges per executed order</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Alpha is a probabilistic edge, not a guarantee. No signal works every time; a small but consistent edge compounds over many trades.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q4</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">In an OHLCV bar, what does the "C" represent?</p>
+    <ul class="opts">
+      <li class="opt">The total contract count outstanding</li>
+      <li class="opt">The cumulative volume across the session</li>
+      <li class="opt">The commission paid on the bar</li>
+      <li class="opt">The closing price of the period</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> OHLCV = Open, High, Low, Close, Volume. The "C" is the closing price — the last traded price of the period.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q5</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">The bid-ask spread is calculated as:</p>
+    <ul class="opts">
+      <li class="opt">Bid price minus ask price</li>
+      <li class="opt">Ask price minus bid price</li>
+      <li class="opt">The average of the day's high and low</li>
+      <li class="opt">Closing price minus opening price</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Spread = ask − bid. The ask (lowest seller price) is above the bid (highest buyer price), so the spread is positive and represents a transaction cost.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q6</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Why do quants prefer to analyze <em>returns</em> rather than raw prices?</p>
+    <ul class="opts">
+      <li class="opt">Returns are always positive, which simplifies the maths</li>
+      <li class="opt">Prices cannot be stored in a database but returns can</li>
+      <li class="opt">Returns normalize price moves so assets at different price levels are comparable</li>
+      <li class="opt">Returns remove the need to record any timestamps</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> A 5% gain is 5% whether the stock costs \$10 or \$1,000. Returns express each move as a fraction of the starting price, making assets directly comparable and statistics stable.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q7</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Volatility, in the context of a return series, measures:</p>
+    <ul class="opts">
+      <li class="opt">The size of the swings (standard deviation of returns), not their direction</li>
+      <li class="opt">The guaranteed direction the price will move next</li>
+      <li class="opt">The average trading volume over the window</li>
+      <li class="opt">The number of trades executed per day</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Volatility is the standard deviation of returns — the variability or uncertainty. It quantifies the size of swings and says nothing about direction.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q8</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Compared with a 50-day moving average, a 20-day moving average generally:</p>
+    <ul class="opts">
+      <li class="opt">Is smoother and lags more</li>
+      <li class="opt">Ignores the most recent prices</li>
+      <li class="opt">Can only be used on weekly data</li>
+      <li class="opt">Reacts faster but stays noisier</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Shorter windows react quickly to new prices (less lag) but remain noisier; longer windows are smoother but lag the trend.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q9</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">The classic momentum (trend-following) trading rule using two moving averages is:</p>
+    <ul class="opts">
+      <li class="opt">BUY when the short MA falls below the long MA</li>
+      <li class="opt">BUY when the short MA rises above the long MA, otherwise SELL</li>
+      <li class="opt">BUY only when both MAs are perfectly flat</li>
+      <li class="opt">SELL whenever price equals the long MA exactly</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Momentum buys when the fast (short) MA crosses above the slow (long) MA, signalling upward momentum, and sells otherwise.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q10</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Which bias is widely regarded as the <em>most dangerous</em> in backtesting?</p>
+    <ul class="opts">
+      <li class="opt">Rounding error in price data</li>
+      <li class="opt">Using too many decimal places</li>
+      <li class="opt">Look-ahead bias — using information that would not have been available at decision time</li>
+      <li class="opt">Storing data in the wrong file format</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Look-ahead bias uses future information in the past, inflating results unrealistically. The standard fix is to lag the signal: <code>signal.shift(1) * returns</code>.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q11</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Survivorship bias occurs when a study:</p>
+    <ul class="opts">
+      <li class="opt">Includes only the assets or funds that survived, ignoring those that failed or were delisted</li>
+      <li class="opt">Uses too small a sample of price ticks</li>
+      <li class="opt">Annualizes volatility with the wrong constant</li>
+      <li class="opt">Mislabels buy orders as sell orders</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Survivorship bias studies only winners — e.g. current index members or surviving funds — which overstates historical performance because the failures are missing.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q12</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">A market order differs from a limit order in that a market order:</p>
+    <ul class="opts">
+      <li class="opt">Always rests passively in the order book</li>
+      <li class="opt">Can only be used by institutional traders</li>
+      <li class="opt">Sets a price ceiling and never executes above it</li>
+      <li class="opt">Prioritizes immediate execution by crossing the spread</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> A market order trades execution priority (it crosses the spread for immediacy), whereas a limit order trades price priority (it rests in the book at a chosen price).</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q13</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">"Liquidity" in a market refers to:</p>
+    <ul class="opts">
+      <li class="opt">How quickly a company pays its dividends</li>
+      <li class="opt">The ability to trade size without significantly moving the price</li>
+      <li class="opt">The total cash a broker holds in reserve</li>
+      <li class="opt">The number of decimal places used in quotes</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> A liquid market lets you trade large size with minimal price impact; illiquid markets force large orders to walk the book, causing slippage.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q14</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">A mean-reversion strategy is built on the assumption that:</p>
+    <ul class="opts">
+      <li class="opt">Strong trends always continue in the same direction</li>
+      <li class="opt">Volume always precedes price</li>
+      <li class="opt">Extreme moves are temporary and prices tend to snap back toward a normal level</li>
+      <li class="opt">Prices follow a perfect random walk with no anchor</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Mean reversion bets that markets overreact, so prices stretched far from their average are likely (not guaranteed) to revert toward it.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q15</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">A z-score of <strong>0</strong> for a price means the price is:</p>
+    <ul class="opts">
+      <li class="opt">Exactly at its mean (average) level</li>
+      <li class="opt">Two standard deviations above the mean</li>
+      <li class="opt">At an extreme low and a strong buy</li>
+      <li class="opt">Impossible to compute</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Since $z = (x-\mu)/\sigma$, a z-score of 0 means $x = \mu$ — the value sits exactly at its mean. Mean-reversion traders treat $z \approx 0$ as the exit point.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q16</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Why is pure (textbook) arbitrage considered risk-free while statistical arbitrage is not?</p>
+    <ul class="opts">
+      <li class="opt">Pure arbitrage is illegal, so it carries no market risk</li>
+      <li class="opt">Statistical arbitrage uses no data at all</li>
+      <li class="opt">Pure arbitrage always loses money slowly</li>
+      <li class="opt">Pure arbitrage captures an exact simultaneous price gap, while stat arb bets on a pattern that can fail</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Pure arbitrage locks in a guaranteed price discrepancy with both legs executing together. Stat arb is probabilistic — it bets on mean reversion or cointegration, which can break.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q17</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">For pairs trading, the property that actually guarantees the spread keeps returning to its mean is:</p>
+    <ul class="opts">
+      <li class="opt">High correlation between the two prices</li>
+      <li class="opt">Cointegration — a stable long-term equilibrium relationship</li>
+      <li class="opt">Both stocks being in the same index</li>
+      <li class="opt">Both stocks having the same share price</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Correlation only captures short-term co-movement; two correlated series can drift apart forever. Cointegration is the "leash" that forces the spread back to its mean.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q18</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">The Sharpe ratio measures:</p>
+    <ul class="opts">
+      <li class="opt">The maximum peak-to-trough loss of a strategy</li>
+      <li class="opt">The fraction of trades that are winners</li>
+      <li class="opt">Excess return earned per unit of risk (volatility)</li>
+      <li class="opt">The total number of trades placed per year</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> $S = (R_p - R_f)/\sigma_p$ — return above the risk-free rate divided by volatility. Higher Sharpe means more reward per unit of risk taken.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q19</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Maximum drawdown describes:</p>
+    <ul class="opts">
+      <li class="opt">The largest peak-to-trough decline in portfolio value</li>
+      <li class="opt">The average daily return of the strategy</li>
+      <li class="opt">The number of consecutive winning trades</li>
+      <li class="opt">The spread paid on each round-trip trade</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Max drawdown is the worst peak-to-trough drop, $(\text{Trough} - \text{Peak})/\text{Peak}$. It captures the pain an investor would have endured.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q20</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Diversification reduces risk most effectively when the assets are:</p>
+    <ul class="opts">
+      <li class="opt">Perfectly positively correlated (corr = 1)</li>
+      <li class="opt">All the same single stock</li>
+      <li class="opt">Identical in every respect</li>
+      <li class="opt">Weakly or negatively correlated with each other</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Diversification benefit depends on correlation. At corr = 1 there is no benefit; the lower (or more negative) the correlation, the more risk cancels out.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q21</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">In machine learning for trading, "overfitting" means the model:</p>
+    <ul class="opts">
+      <li class="opt">Performs poorly on both training and test data</li>
+      <li class="opt">Memorizes noise — high accuracy in training but poor out-of-sample results</li>
+      <li class="opt">Uses too few parameters to learn anything</li>
+      <li class="opt">Refuses to make any predictions</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Overfitting fits the noise in the training set, producing strong in-sample numbers that collapse on unseen (test / out-of-sample) data.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q22</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Which is a hallmark of a <em>good</em> feature for an ML trading model?</p>
+    <ul class="opts">
+      <li class="opt">It is purely random with no relationship to returns</li>
+      <li class="opt">It secretly contains future information</li>
+      <li class="opt">It is relevant, stable, and intuitive</li>
+      <li class="opt">It changes meaning unpredictably every day</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Good features are relevant (linked to returns), stable over time, and intuitive. Random, unstable, or future-leaking features are bad.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q23</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Walk-forward validation is preferred over a single train/test split because it:</p>
+    <ul class="opts">
+      <li class="opt">Repeatedly retrains and tests on rolling windows, giving a more realistic estimate</li>
+      <li class="opt">Uses the entire dataset for training and never tests</li>
+      <li class="opt">Eliminates the need to collect any data</li>
+      <li class="opt">Guarantees the strategy will be profitable live</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Walk-forward testing rolls the train/test windows forward repeatedly, simulating how a strategy is periodically re-fitted in practice — more robust than one static split.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q24</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Why can ordinary tools like Excel struggle with raw market <em>tick</em> data?</p>
+    <ul class="opts">
+      <li class="opt">Tick data contains no timestamps</li>
+      <li class="opt">Tick data is always smaller than OHLC data</li>
+      <li class="opt">Excel cannot perform any arithmetic</li>
+      <li class="opt">Markets emit massive volumes of every trade, quote and book update — far beyond Excel's capacity</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Tick data records every microstructure event, producing enormous datasets. Specialized columnar time-series databases like kdb+/q are built for this scale.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q25</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">In kdb+/q, the columnar storage model is fast for analytics mainly because it:</p>
+    <ul class="opts">
+      <li class="opt">Stores each row as a separate file on disk</li>
+      <li class="opt">Reads only the columns a query actually needs</li>
+      <li class="opt">Compresses all data into a single integer</li>
+      <li class="opt">Forbids any time-based queries</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Columnar databases store each column contiguously, so a query touches only the relevant columns instead of scanning whole rows — ideal for time-series workloads.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q26</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Signal decay refers to the phenomenon where:</p>
+    <ul class="opts">
+      <li class="opt">A signal's code stops compiling over time</li>
+      <li class="opt">The data feed is delayed by a few milliseconds</li>
+      <li class="opt">An alpha weakens as markets adapt and competitors trade the same edge</li>
+      <li class="opt">Volatility always rises after a signal fires</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> As more participants discover and trade an edge, it gets arbitraged away — the signal's predictive power decays, which is why research must keep iterating.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="1">
+    <div class="q-head"><span class="q-num">Q27</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">A spike in volume relative to its recent average is most directly used as a:</p>
+    <ul class="opts">
+      <li class="opt">Volume-based signal indicating unusual activity or conviction behind a move</li>
+      <li class="opt">Guaranteed sell signal regardless of price</li>
+      <li class="opt">Measure of the risk-free interest rate</li>
+      <li class="opt">Replacement for the closing price</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> A high volume ratio $V_t/\text{avg}(V)$ flags abnormal participation, often confirming the strength or conviction behind a price move — a core volume-based feature.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="1">
+    <div class="q-head"><span class="q-num">Q28</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">Why is a high win rate alone a misleading measure of a strategy's quality?</p>
+    <ul class="opts">
+      <li class="opt">Win rate cannot be calculated from historical data</li>
+      <li class="opt">A high win rate always means high Sharpe</li>
+      <li class="opt">Win rate is only defined for losing strategies</li>
+      <li class="opt">A strategy can win often but still lose money if its few losses are very large</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Profitability depends on expectation ($p \cdot W - (1-p) \cdot L$), not just win rate. Many small wins can be wiped out by a handful of large losses.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="1">
+    <div class="q-head"><span class="q-num">Q29</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">"Good backtest ≠ good strategy" is a central lesson because:</p>
+    <ul class="opts">
+      <li class="opt">Backtests are always negative</li>
+      <li class="opt">Biases, overfitting and regime changes can make impressive historical results fail to repeat live</li>
+      <li class="opt">Live trading uses different arithmetic than backtests</li>
+      <li class="opt">Backtests cannot include transaction costs at all</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> A backtest can look excellent yet be inflated by look-ahead, survivorship, overfitting, or a regime that no longer holds. The goal is strategies that <em>continue</em> to work.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="1">
+    <div class="q-head"><span class="q-num">Q30</span><span class="q-marks">1 mark</span></div>
+    <p class="q-text">The single best summary of what quant trading requires is:</p>
+    <ul class="opts">
+      <li class="opt">Luck + leverage + speed</li>
+      <li class="opt">News + intuition + experience</li>
+      <li class="opt">Data + research + probability + discipline</li>
+      <li class="opt">A single perfect signal that never decays</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> The course's key takeaway: Quant Trading = Data + Research + Probability + Discipline. The aim is systematic decision-making, not perfect prediction.</div>
+  </div>
+
+  <!-- ============================ PART B ============================ -->
+  <section class="exam-part"><h2>Part B — Multiple Choice Questions</h2><div class="meta">15 questions · 2 marks each · 30 marks</div></section>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q31</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A researcher observes that stocks which rose the most over the past 3 months continue to outperform over the next month. Which signal family does this describe?</p>
+    <ul class="opts">
+      <li class="opt">Mean reversion</li>
+      <li class="opt">Momentum (trend continuation)</li>
+      <li class="opt">Pairs / spread reversion</li>
+      <li class="opt">Pure arbitrage</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Past winners continuing to win is the defining behaviour of momentum. Mean reversion would predict the opposite — that the strong movers fall back.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q32</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">An analyst computes a feature as today's return using <em>tomorrow's</em> closing price by mistake. In the live system this feature would:</p>
+    <ul class="opts">
+      <li class="opt">Improve real performance because it is more accurate</li>
+      <li class="opt">Have no effect since prices are random</li>
+      <li class="opt">Be unusable live — it relies on future data (look-ahead / data leakage), inflating the backtest only</li>
+      <li class="opt">Reduce transaction costs</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Using a future price is look-ahead bias / data leakage. It makes the backtest look great but is impossible to compute in real time, so it collapses live.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q33</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">You want to turn raw price and volume data into predictive inputs. Which set is the best example of <em>feature engineering</em>?</p>
+    <ul class="opts">
+      <li class="opt">Returns, rolling volatility, and the volume ratio $V_t/\text{avg}(V)$</li>
+      <li class="opt">The company's CEO name and ticker symbol</li>
+      <li class="opt">The raw closing price copied without transformation</li>
+      <li class="opt">The exchange's street address</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Feature engineering transforms raw data into informative, predictive variables — returns, rolling vol, and volume ratios are textbook engineered features. Raw price alone is not engineered.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q34</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Two signals have identical average returns, but Signal X's edge is stable across every year tested while Signal Y's edge appears only in one year. Which should you trust more, and why?</p>
+    <ul class="opts">
+      <li class="opt">Signal Y, because concentrated returns are always better</li>
+      <li class="opt">Neither — average return is the only thing that matters</li>
+      <li class="opt">Signal Y, because it is newer</li>
+      <li class="opt">Signal X, because signal stability across periods indicates a more robust, repeatable edge</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Signal stability matters as much as average return. An edge present across many periods is more likely genuine; one concentrated in a single year is likely luck or a one-off regime.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q35</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A pairs trader watches the spread between Coke and Pepsi. The spread's z-score hits <strong>+2.5</strong>. The correct market-neutral action is:</p>
+    <ul class="opts">
+      <li class="opt">Buy both Coke and Pepsi outright</li>
+      <li class="opt">Short the spread: short the richer leg, long the cheaper leg, expecting convergence</li>
+      <li class="opt">Long the spread: buy the richer leg, short the cheaper leg</li>
+      <li class="opt">Do nothing — z-scores are irrelevant to pairs</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> At $z > 2$ the spread is stretched high, so you short the spread (short the rich asset, long the cheap asset) and profit as it reverts toward the mean.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q36</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A backtest shows a 200% annual return with an unrealistically smooth equity curve and uses 47 tuned parameters. The most likely diagnosis is:</p>
+    <ul class="opts">
+      <li class="opt">A genuinely excellent strategy ready to deploy</li>
+      <li class="opt">A data feed outage</li>
+      <li class="opt">Overfitting — too many parameters and over-optimization fitting historical noise</li>
+      <li class="opt">Survivorship bias only, with no overfitting</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Too many parameters, heavy optimization, and a suspiciously smooth curve are classic overfitting warning signs. Such results rarely survive out-of-sample.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q37</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A strategy's gross backtest return is strong, but after subtracting commissions and slippage it turns negative. The key lesson is:</p>
+    <ul class="opts">
+      <li class="opt">Transaction costs and slippage must be modelled; net return is what actually matters</li>
+      <li class="opt">Gross return is the only figure that counts</li>
+      <li class="opt">Slippage helps high-frequency strategies</li>
+      <li class="opt">Costs can be ignored if the win rate is high</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Net return = gross − costs − slippage. A strategy that trades frequently can have its entire edge consumed by costs, so they must be included before drawing conclusions.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q38</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A quant has a hypothesis that high relative volume predicts next-day returns. Following the research pipeline, what is the correct next step <em>after</em> forming the hypothesis?</p>
+    <ul class="opts">
+      <li class="opt">Deploy capital live immediately to test it</li>
+      <li class="opt">Optimize parameters until the result looks perfect</li>
+      <li class="opt">Publicly announce the edge to competitors</li>
+      <li class="opt">Gather data and engineer features, then build and backtest the signal before any deployment</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> The pipeline runs Idea → Hypothesis → Data → Features → Signals → Backtest → Validation → Iteration. Data and feature work come next, never live deployment first.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q39</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A spread between two stocks has been highly <em>correlated</em> for years, but one company is acquired in a merger and the relationship snaps. This illustrates that:</p>
+    <ul class="opts">
+      <li class="opt">Correlation guarantees cointegration</li>
+      <li class="opt">Pairs can break on structural change, so cointegration must be monitored continuously</li>
+      <li class="opt">Mergers always make pairs more profitable</li>
+      <li class="opt">Z-scores cannot be computed after a merger</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> A structural change (merger, regulation, new business model) can permanently break a pair. The historical relationship no longer holds, so the spread may never revert — monitor cointegration, never assume it.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q40</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A model scores $R^2 = 0.92$ on training data but $R^2 = -0.15$ on the test set. This pattern is the signature of:</p>
+    <ul class="opts">
+      <li class="opt">An underfit model that is too simple</li>
+      <li class="opt">A perfectly generalizing model</li>
+      <li class="opt">Overfitting — the model memorized training noise and fails to generalize</li>
+      <li class="opt">A data feed with no observations</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> A huge gap between strong train performance and poor (here negative) test performance is the classic overfitting signature: the model learned noise, not signal.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q41</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">An equal-weight portfolio of 5 strategies (momentum, mean reversion, breakout, pairs, carry) is built. The main benefit of combining diverse strategy types is:</p>
+    <ul class="opts">
+      <li class="opt">Diversification across uncorrelated ideas smooths returns and reduces reliance on any single edge</li>
+      <li class="opt">It guarantees each strategy individually never loses</li>
+      <li class="opt">It removes the need to manage risk</li>
+      <li class="opt">It eliminates all transaction costs</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Combining strategies with low correlation diversifies the <em>sources</em> of edge, so a drawdown in one is cushioned by others — the same diversification logic applied at the strategy level.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q42</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">During the COVID crash, a strategy tuned on calm bull-market data suddenly failed. The best explanation is:</p>
+    <ul class="opts">
+      <li class="opt">The code had a syntax error</li>
+      <li class="opt">The strategy's win rate was too high</li>
+      <li class="opt">Transaction costs fell to zero</li>
+      <li class="opt">A market regime change — the conditions the strategy relied on no longer held</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Strategies are fitted to a regime (bull/bear/crisis/sideways). When the regime shifts abruptly, the assumptions break and performance can collapse, regardless of how good the original backtest was.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q43</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Two strategies both return 10% per year. Strategy P has volatility 5%; Strategy Q has volatility 20%. On a risk-adjusted basis:</p>
+    <ul class="opts">
+      <li class="opt">Q is better because higher volatility means higher returns</li>
+      <li class="opt">P is better — same return for far less risk gives a higher Sharpe ratio</li>
+      <li class="opt">They are identical because returns are equal</li>
+      <li class="opt">Neither can be compared without the share price</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> With equal returns, the lower-volatility strategy has the higher Sharpe ratio (return per unit of risk). P earns the same 10% with one-quarter the risk, so it is clearly superior risk-adjusted.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q44</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A researcher only studies the 30 stocks currently in an index to "prove" a strategy worked over 20 years. The flaw is:</p>
+    <ul class="opts">
+      <li class="opt">Look-ahead bias from lagging the signal</li>
+      <li class="opt">Annualizing volatility incorrectly</li>
+      <li class="opt">Survivorship bias — today's index members exclude the companies that failed or were removed</li>
+      <li class="opt">Using too many parameters</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Studying only current members ignores firms that went bankrupt or were delisted, so the sample is biased toward winners — survivorship bias that inflates historical results.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q45</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A signal's Information Coefficient (IC) — the correlation between its predictions and realized returns — drops steadily month after month. This most likely indicates:</p>
+    <ul class="opts">
+      <li class="opt">Signal decay as the edge is competed away and the market adapts</li>
+      <li class="opt">The signal is becoming stronger over time</li>
+      <li class="opt">A data storage error that is harmless</li>
+      <li class="opt">That IC and returns are unrelated by definition</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> A falling IC means the predictions are tracking realized returns less and less — the textbook fingerprint of signal decay as competitors trade the same edge and the market adapts.</div>
+  </div>
+
+  <!-- ============================ PART C ============================ -->
+  <section class="exam-part"><h2>Part C — Numerical &amp; Analytical</h2><div class="meta">20 questions · 2 marks each · 40 marks</div></section>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q46</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A stock moves from \$80 to \$86 in one day. What is the simple return?</p>
+    <ul class="opts">
+      <li class="opt">6.0%</li>
+      <li class="opt">8.0%</li>
+      <li class="opt">7.5%</li>
+      <li class="opt">7.0%</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> $r = \dfrac{P_t - P_{t-1}}{P_{t-1}} = \dfrac{86 - 80}{80} = \dfrac{6}{80} = 0.075 = 7.5\%$. (Dividing by the new price, 6/86, gives the common-mistake 7.0%.)</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q47</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A stock moves from \$200 to \$210. What is the <em>log</em> return (to two decimals)?</p>
+    <ul class="opts">
+      <li class="opt">5.00%</li>
+      <li class="opt">4.88%</li>
+      <li class="opt">5.13%</li>
+      <li class="opt">4.76%</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> $r = \ln\!\left(\dfrac{210}{200}\right) = \ln(1.05) \approx 0.0488 = 4.88\%$. The simple return here would be exactly 5.00%; log returns are slightly smaller for gains.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q48</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Daily returns over three days are +20%, −10%, +5%. What is the cumulative return?</p>
+    <ul class="opts">
+      <li class="opt">13.4%</li>
+      <li class="opt">15.0%</li>
+      <li class="opt">14.0%</li>
+      <li class="opt">12.5%</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> $R_{\text{cum}} = (1.20)(0.90)(1.05) - 1 = 1.134 - 1 = 0.134 = 13.4\%$. Simply adding $20 - 10 + 5 = 15\%$ ignores compounding and is the distractor.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q49</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Prices are [40, 44, 42, 46, 48]. What is the latest 4-day simple moving average (SMA)?</p>
+    <ul class="opts">
+      <li class="opt">44.0</li>
+      <li class="opt">46.0</li>
+      <li class="opt">43.0</li>
+      <li class="opt">45.0</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> The latest 4-day window is [44, 42, 46, 48]: $\dfrac{44 + 42 + 46 + 48}{4} = \dfrac{180}{4} = 45.0$. (Averaging all five prices gives 44.0, the distractor.)</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q50</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Daily returns are [3%, −2%, 4%, −1%, 1%]. What is the mean (average) return?</p>
+    <ul class="opts">
+      <li class="opt">0.5%</li>
+      <li class="opt">1.0%</li>
+      <li class="opt">2.0%</li>
+      <li class="opt">1.5%</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> $\bar r = \dfrac{3 - 2 + 4 - 1 + 1}{5} = \dfrac{5}{5} = 1.0\%$.</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q51</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Returns are [1%, −1%, 2%, −2%]. Using the <em>sample</em> standard deviation ($n-1$), the rolling volatility is closest to:</p>
+    <ul class="opts">
+      <li class="opt">1.58%</li>
+      <li class="opt">2.00%</li>
+      <li class="opt">1.83%</li>
+      <li class="opt">1.50%</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> Mean = 0. Squared deviations: $1+1+4+4 = 10$ (%²). Sample variance $= 10/(4-1) = 3.333$; $\sigma = \sqrt{3.333} \approx 1.83\%$. (Dividing by $n=4$ gives $\sqrt{2.5}\approx1.58\%$, the population distractor.)</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q52</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A strategy placed 45 trades and 27 were profitable. What is the hit rate?</p>
+    <ul class="opts">
+      <li class="opt">45%</li>
+      <li class="opt">67%</li>
+      <li class="opt">54%</li>
+      <li class="opt">60%</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Hit rate $= \dfrac{\text{wins}}{\text{total}} = \dfrac{27}{45} = 0.60 = 60\%$.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q53</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Six trades returned [+5%, −3%, +8%, −2%, +4%, −2%]. What is the average return per trade (to two decimals)?</p>
+    <ul class="opts">
+      <li class="opt">1.67%</li>
+      <li class="opt">2.00%</li>
+      <li class="opt">1.50%</li>
+      <li class="opt">3.33%</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Sum $= 5 - 3 + 8 - 2 + 4 - 2 = 10\%$. Average $= \dfrac{10}{6} \approx 1.67\%$. (Dividing by the 3 winners instead of all 6 trades gives 3.33%.)</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q54</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Today the 10-day (fast) SMA is 52 and the 30-day (slow) SMA is 50. Under the standard momentum crossover rule, the signal is:</p>
+    <ul class="opts">
+      <li class="opt">SELL, because the fast MA is above the slow MA</li>
+      <li class="opt">BUY, because the fast MA is above the slow MA</li>
+      <li class="opt">EXIT, because the two MAs are equal</li>
+      <li class="opt">No signal — crossovers are never tradeable</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> Momentum buys when the fast MA &gt; slow MA. Here $52 &gt; 50$, so the rule fires a BUY (upward momentum).</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q55</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A price is \$88. Its rolling mean is \$100 and rolling standard deviation is \$8. What is the z-score?</p>
+    <ul class="opts">
+      <li class="opt">+1.5</li>
+      <li class="opt">−1.2</li>
+      <li class="opt">−1.5</li>
+      <li class="opt">+1.2</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> $z = \dfrac{x - \mu}{\sigma} = \dfrac{88 - 100}{8} = \dfrac{-12}{8} = -1.5$. The negative sign shows the price is below its mean.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q56</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A mean-reversion model uses ±2 thresholds. The current z-score is −2.4. What action does the rule trigger?</p>
+    <ul class="opts">
+      <li class="opt">BUY — the price is oversold ($z &lt; -2$), expect reversion upward</li>
+      <li class="opt">SELL — the price is overbought</li>
+      <li class="opt">EXIT — the price is at its mean</li>
+      <li class="opt">Do nothing — −2.4 is within the band</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> $z = -2.4 &lt; -2$, so the price is at the extreme low (oversold). The mean-reversion rule BUYs, expecting a rise back toward the mean.</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q57</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Today's volume is 4.5 million shares; the 20-day average volume is 1.5 million. What is the volume ratio (spike factor)?</p>
+    <ul class="opts">
+      <li class="opt">1.5×</li>
+      <li class="opt">0.33×</li>
+      <li class="opt">2.0×</li>
+      <li class="opt">3.0×</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> Volume ratio $= \dfrac{V_t}{\text{avg}(V)} = \dfrac{4.5}{1.5} = 3.0$. Today's volume is 3× normal — a clear volume spike.</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q58</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A strategy returns 12% with a risk-free rate of 2% and volatility of 8%. What is the Sharpe ratio?</p>
+    <ul class="opts">
+      <li class="opt">1.50</li>
+      <li class="opt">1.25</li>
+      <li class="opt">1.75</li>
+      <li class="opt">0.80</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> $S = \dfrac{R_p - R_f}{\sigma_p} = \dfrac{12\% - 2\%}{8\%} = \dfrac{10}{8} = 1.25$. (Forgetting to subtract $R_f$ gives $12/8 = 1.50$, the distractor.)</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q59</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A portfolio peaks at \$120 and later falls to a trough of \$90. What is the maximum drawdown?</p>
+    <ul class="opts">
+      <li class="opt">−33.3%</li>
+      <li class="opt">−30.0%</li>
+      <li class="opt">−25.0%</li>
+      <li class="opt">−20.0%</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> $\text{MDD} = \dfrac{\text{Trough} - \text{Peak}}{\text{Peak}} = \dfrac{90 - 120}{120} = \dfrac{-30}{120} = -0.25 = -25\%$. (Dividing the \$30 drop by the trough 90 gives the −33.3% mistake.)</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q60</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A strategy's gross return is 8.0%. Transaction costs are 1.2% and slippage is 0.3%. What is the net return?</p>
+    <ul class="opts">
+      <li class="opt">6.5%</li>
+      <li class="opt">6.8%</li>
+      <li class="opt">7.7%</li>
+      <li class="opt">5.3%</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> Net = gross − costs − slippage $= 8.0\% - 1.2\% - 0.3\% = 6.5\%$. (Subtracting only the costs gives 6.8%, the distractor.)</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q61</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Three trades execute at (price, volume) of (\$10, 100), (\$12, 300) and (\$11, 100). What is the VWAP?</p>
+    <ul class="opts">
+      <li class="opt">11.0</li>
+      <li class="opt">12.0</li>
+      <li class="opt">11.2</li>
+      <li class="opt">11.4</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> $\text{VWAP} = \dfrac{\sum P_i V_i}{\sum V_i} = \dfrac{10(100) + 12(300) + 11(100)}{100 + 300 + 100} = \dfrac{1000 + 3600 + 1100}{500} = \dfrac{5700}{500} = 11.4$. (The simple price average 11.0 ignores volume weighting.)</div>
+  </div>
+
+  <div class="q" data-answer="1" data-marks="2">
+    <div class="q-head"><span class="q-num">Q62</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A signal wins 60% of the time. The average win is \$150 and the average loss is \$100. What is the expected value per trade?</p>
+    <ul class="opts">
+      <li class="opt">\$30</li>
+      <li class="opt">\$50</li>
+      <li class="opt">\$25</li>
+      <li class="opt">\$90</li>
+    </ul>
+    <div class="solution"><strong>Answer: B.</strong> $\E[\text{profit}] = p \cdot W - (1-p) \cdot L = 0.60(150) - 0.40(100) = 90 - 40 = \$50$ per trade. (\$90 ignores the loss term.)</div>
+  </div>
+
+  <div class="q" data-answer="2" data-marks="2">
+    <div class="q-head"><span class="q-num">Q63</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Over a holding period a position's price rises from \$50 to \$60. What is the total (cumulative) return?</p>
+    <ul class="opts">
+      <li class="opt">16.7%</li>
+      <li class="opt">10.0%</li>
+      <li class="opt">20.0%</li>
+      <li class="opt">25.0%</li>
+    </ul>
+    <div class="solution"><strong>Answer: C.</strong> $R = \dfrac{60 - 50}{50} = \dfrac{10}{50} = 0.20 = 20\%$. (Dividing the \$10 gain by the ending price 60 gives 16.7%, the distractor.)</div>
+  </div>
+
+  <div class="q" data-answer="3" data-marks="2">
+    <div class="q-head"><span class="q-num">Q64</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">Daily volatility is 2%. Using the square-root-of-time rule with 252 trading days, the annualized volatility is closest to:</p>
+    <ul class="opts">
+      <li class="opt">504%</li>
+      <li class="opt">2.0%</li>
+      <li class="opt">50.4%</li>
+      <li class="opt">31.7%</li>
+    </ul>
+    <div class="solution"><strong>Answer: D.</strong> $\sigma_{\text{ann}} = \sigma_{\text{daily}}\sqrt{252} = 2\% \times 15.87 \approx 31.7\%$. Multiplying by 252 instead of $\sqrt{252}$ gives the 504% mistake.</div>
+  </div>
+
+  <div class="q" data-answer="0" data-marks="2">
+    <div class="q-head"><span class="q-num">Q65</span><span class="q-marks">2 marks</span></div>
+    <p class="q-text">A cointegrated pair's spread has mean 10 and standard deviation 2. The current spread is 14. What is the spread's z-score and the correct action?</p>
+    <ul class="opts">
+      <li class="opt">$z = +2$ → SHORT the spread (short A, long B), expecting reversion</li>
+      <li class="opt">$z = +2$ → LONG the spread (long A, short B)</li>
+      <li class="opt">$z = -2$ → BUY the spread</li>
+      <li class="opt">$z = +4$ → do nothing</li>
+    </ul>
+    <div class="solution"><strong>Answer: A.</strong> $z = \dfrac{14 - 10}{2} = \dfrac{4}{2} = +2$. The spread is stretched high, so $z &gt; 2$ → SHORT the spread (short the rich leg A, long the cheap leg B), expecting it to revert toward 10.</div>
+  </div>
+
+  <div class="final-score"><div class="big">0%</div><div class="detail"></div></div>
+
+  <nav class="pager">
+    <a class="prev" href="../index.html"><div class="dir">← Back</div><div class="ttl">Course index</div></a>
+    <a class="next" href="practice-test-2.html"><div class="dir">Next →</div><div class="ttl">Practice Test 2</div></a>
+  </nav>
+</main>
+<footer class="foot">Quant Modelling [HFT] · Practice Test 1 · 65 questions · 100 marks · 120 minutes</footer>
+</body>
+</html>

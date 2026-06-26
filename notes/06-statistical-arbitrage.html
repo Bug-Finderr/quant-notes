@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 6 · Statistical Arbitrage &amp; Pairs Trading</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">6</span> Module 06</span>
+      <h1>Statistical Arbitrage &amp; Pairs Trading</h1>
+      <p class="lede">From risk-free arbitrage to probabilistic edges: how quants exploit mean reversion, measure stretch with the z-score, and trade the <em>relationship</em> between two assets instead of their prices.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Alpha Signals (advanced)</span>
+        <span class="badge">Source: Lecture 6</span>
+        <span class="badge teal">Market-neutral</span>
+      </div>
+    </div>
+
+    <h2>Arbitrage vs statistical arbitrage</h2>
+    <p>Classic <strong>arbitrage</strong> is the textbook free lunch: buy an asset cheap in one place and sell it expensive in another at the same instant. If shares trade at <strong>\$100</strong> on Exchange A and <strong>\$101</strong> on Exchange B, you buy on A, sell on B, and lock in <strong>\$1</strong> per share. In theory this is <em>risk-free</em> — both legs execute together, so the price difference is captured with no market exposure.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Statistical arbitrage</div>
+      <p><strong>Statistical arbitrage ("stat arb")</strong> is the <em>probabilistic</em> cousin. Instead of an exact, simultaneous price gap, you bet on a statistical pattern — a price that has stretched too far from its normal level and is <em>likely</em> (not guaranteed) to revert. It is statistics-driven and <strong>NOT risk-free</strong>: the pattern can fail, and you can lose.</p>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Pure arbitrage</th><th>Statistical arbitrage</th></tr></thead>
+      <tbody>
+        <tr><td>Basis</td><td>Identical asset, two prices</td><td>Statistical relationship / pattern</td></tr>
+        <tr><td>Certainty</td><td>Risk-free in theory</td><td>Probabilistic — can lose</td></tr>
+        <tr><td>Edge source</td><td>Price discrepancy</td><td>Mean reversion, cointegration</td></tr>
+        <tr><td>Holding</td><td>Instantaneous</td><td>Hours to weeks (until reversion)</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Who runs stat arb?</div>
+      <p>It is the bread and butter of the largest quant funds: <strong>Renaissance Technologies</strong>, <strong>Two Sigma</strong>, <strong>AQR</strong>, <strong>DE Shaw</strong> and <strong>Citadel</strong>. These firms run thousands of small statistical edges at once, where no single trade is sure but the portfolio of bets is.</p>
+    </div>
+
+    <h2>Mean reversion vs momentum</h2>
+    <p><strong>Mean reversion</strong> is the idea that prices tend to move back toward an average over time. When a price runs far above or below its typical level, the expectation is that it will be <em>pulled back</em>. This is the opposite of <strong>momentum</strong> (trend following), where a strong move is expected to <em>continue</em> in the same direction.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🪃</span><h4>Mean reversion</h4><p>Buy what is unusually low, sell what is unusually high. Bet on the snap-back.</p></div>
+      <div class="card"><span class="ic">🚀</span><h4>Momentum</h4><p>Buy what is rising, sell what is falling. Bet on the trend continuing.</p></div>
+    </div>
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> Everyday intuition</div>
+      <p>A stretched <strong>rubber band</strong> snaps back to its resting length. Room <strong>temperature</strong> drifts back toward the thermostat setting. Your <strong>heart rate</strong> spikes during a sprint then returns to baseline. In each case there is a natural "normal" the system returns to — that is mean reversion.</p>
+    </div>
+
+    <h2>Stationary vs non-stationary series</h2>
+    <p>Mean reversion only works if there is a stable "normal" to revert to. That property has a name: <strong>stationarity</strong>. A <em>stationary</em> series oscillates around a constant mean with stable variance; a <em>non-stationary</em> series (a <strong>random walk</strong>) wanders with no fixed level to return to.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">〰️</span><h4>Mean-reverting (stationary)</h4><p>Oscillates around a stable average. Deviations are temporary — the series keeps crossing its mean.</p></div>
+      <div class="card"><span class="ic">📉</span><h4>Random walk (non-stationary)</h4><p>No stable mean. Each step builds on the last, so the level drifts indefinitely with no anchor.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why stationarity matters</div>
+      <p>A mean-reversion strategy needs a <strong>stable reference point</strong> to measure "too high" or "too low" against. On a random walk there is no such anchor — a price that looks extreme today can keep drifting away forever, so the same trade has <em>no edge</em>. Always confirm a series is stationary before trading reversion on it.</p>
+    </div>
+
+    <h2>The z-score: measuring stretch</h2>
+    <p>To act on mean reversion you need a number for "how far from normal" a value is. The <strong>z-score</strong> measures the distance from the mean in units of standard deviation.</p>
+    <div class="formula">
+      <span class="label">Z-score</span>
+      $$ z = \dfrac{x - \mu}{\sigma} $$
+    </div>
+    <p>where $x$ is the current value, $\mu$ the mean and $\sigma$ the standard deviation. A z-score of <strong>0</strong> is exactly average; <strong>±1</strong> is one standard deviation away; <strong>±2</strong> is extreme — the value has stretched well beyond its typical range.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Trading logic</div>
+      <ul>
+        <li><strong>$z > 2$ → SELL</strong> — the price is overextended (too high), expect a fall back to the mean.</li>
+        <li><strong>$z < -2$ → BUY</strong> — the price is oversold (too low), expect a rise back to the mean.</li>
+        <li><strong>$z \approx 0$ → EXIT</strong> — the price has reverted to normal; close the position and take profit.</li>
+      </ul>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Is a price at \$120 extreme?</div>
+      <ol class="steps">
+        <li>A stock's price has mean $\mu = 100$ and standard deviation $\sigma = 10$. Today's price is $x = 120$.</li>
+        <li>Apply the z-score: $z = \dfrac{120 - 100}{10}$.</li>
+        <li>Compute: $z = \dfrac{20}{10} = 2$.</li>
+      </ol>
+      <div class="result">$z = 2$ → the price is at the <strong>extreme high</strong> end of its range. A mean-reversion trader <strong>SELLS</strong>, expecting the price to fall back toward \$100.</div>
+    </div>
+
+    <h2>The mean-reversion pipeline</h2>
+    <p>Every mean-reversion signal follows the same four steps: take a price, compare it to its mean, scale the gap by volatility into a z-score, then translate that z-score into a buy / sell / exit signal.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Price]) --> B([Rolling Mean])
+  B --> C([Z-score])
+  C -->|z &gt; 2| D([SELL signal])
+  C -->|z &lt; -2| E([BUY signal])
+  C -.->|z ≈ 0| F([EXIT])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C s
+  class D,E,F d
+      </pre>
+      <span class="cap">Price → Mean → Z-score → Signal. The same pipeline drives single-asset and spread-based reversion.</span>
+    </div>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">✅</span><h4>Advantages</h4><p>Simple, interpretable, and widely used. The z-score is a single transparent number anyone can audit.</p></div>
+      <div class="card"><span class="ic">⚠️</span><h4>Risks</h4><p>Trend continuation (the move keeps going) and regime change (the old "normal" no longer holds).</p></div>
+    </div>
+
+    <h2>Pairs trading: trade the relationship</h2>
+    <p>Single-asset reversion is fragile — a whole sector can drift and there is nothing to anchor against. <strong>Pairs trading</strong> fixes this by trading the <em>relationship between two related assets</em> rather than their absolute prices. You bet that two assets which normally move together will return to their usual relationship after a temporary divergence.</p>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Classic pairs</div>
+      <p><strong>Visa / Mastercard</strong> and <strong>Coke / Pepsi</strong>. These business pairs face the same customers, costs and economic forces, so their prices normally track each other. When one temporarily pulls away from the other, the gap tends to <strong>converge</strong> back — that convergence is the trade.</p>
+    </div>
+    <p>The mechanics: when the two diverge, you go <strong>long the cheaper</strong> asset and <strong>short the richer</strong> one. Because you are long one and short the other, broad market moves roughly cancel — the position is largely <strong>market-neutral</strong> and profits when the relationship reverts.</p>
+
+    <h2>Correlation is not enough — cointegration</h2>
+    <p>It is tempting to pick pairs by <strong>correlation</strong>, which measures how much two prices move together day to day. But correlation alone is a trap: two series can be highly correlated over the short run yet drift apart permanently, leaving no stable gap to trade.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Cointegration</div>
+      <p><strong>Cointegration</strong> means two assets share a <em>stable long-term relationship</em>: even if each price wanders, a specific combination of them stays stationary (mean-reverting). Cointegration — not correlation — is what guarantees the spread keeps returning to its mean, which is exactly what a pairs trade needs.</p>
+    </div>
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> Dogs on a leash</div>
+      <p>Picture two dogs walking down the street on a shared leash. At any instant they can wander apart — one sniffs left, the other lunges right (that is short-term divergence). But the leash keeps pulling them back together; they can never drift apart indefinitely. The <strong>leash is cointegration</strong>: a binding long-term tie. Correlation just notices they often step in sync; cointegration is the leash that forces them back.</p>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th></th><th>Correlation</th><th>Cointegration</th></tr></thead>
+      <tbody>
+        <tr><td>Measures</td><td>Short-term co-movement</td><td>Long-term equilibrium tie</td></tr>
+        <tr><td>Spread behaviour</td><td>Can drift apart forever</td><td>Always pulled back to mean</td></tr>
+        <tr><td>Good for pairs?</td><td>Not sufficient alone</td><td>Yes — the property you need</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>The spread and its z-score</h2>
+    <p>Pairs trading turns two prices into one tradeable quantity: the <strong>spread</strong>. In its simplest form the spread is just the difference between asset $A$ and asset $B$:</p>
+    <div class="formula">
+      <span class="label">Simple spread</span>
+      $$ \text{Spread} = A - B $$
+    </div>
+    <p>In practice the two assets rarely move one-for-one, so we scale $B$ by a hedge ratio $\beta$ (its sensitivity to $A$) to get the <strong>beta-adjusted spread</strong>:</p>
+    <div class="formula">
+      <span class="label">Beta-adjusted spread</span>
+      $$ \text{Spread} = A - \beta B $$
+    </div>
+    <p>The spread itself is (for a cointegrated pair) a mean-reverting series, so we apply the exact same z-score machinery to it: compute the spread's mean and standard deviation, then its z-score. The signal mirrors single-asset reversion, but now applied to the <em>relationship</em>:</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Spread trading rules</div>
+      <ul>
+        <li><strong>$z > 2$ → SHORT the spread</strong> — $A$ is rich relative to $B$: short $A$, long $B$.</li>
+        <li><strong>$z < -2$ → LONG the spread</strong> — $A$ is cheap relative to $B$: long $A$, short $B$.</li>
+        <li><strong>$z \approx 0$ → EXIT</strong> — the spread is back to normal; close both legs.</li>
+      </ul>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Spread = A − βB]) --> B([Spread Mean])
+  A --> C([Spread Std])
+  B --> D([Spread Z-score])
+  C --> D
+  D -->|z &gt; 2| E([Short spread])
+  D -->|z &lt; -2| F([Long spread])
+  D -.->|z ≈ 0| G([Exit / converge])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E,F,G d
+      </pre>
+      <span class="cap">The spread oscillates around its mean. Entries fire at the ±2 extremes; exits target the convergence back to zero.</span>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> A full spread trade</div>
+      <ol class="steps">
+        <li>A cointegrated pair has spread mean $\mu = 5$ and standard deviation $\sigma = 2$. The current spread is $9$.</li>
+        <li>Compute the spread's z-score: $z = \dfrac{9 - 5}{2}$.</li>
+        <li>Evaluate: $z = \dfrac{4}{2} = 2$ — the spread is at the extreme high.</li>
+        <li>Signal: $z > 2$ → <strong>SHORT the spread</strong> (short $A$, long $B$), expecting it to revert toward $5$.</li>
+      </ol>
+      <div class="result">Enter short the spread at $9$; target the mean at $5$. If it reverts, the $4$-point convergence is the profit — exit as $z$ returns toward $0$.</div>
+    </div>
+
+    <h2>Risk management and when pairs break</h2>
+    <p>Stat arb is probabilistic, so disciplined risk control is what keeps a string of small losses from becoming one big one. Three levers matter most:</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🛑</span><h4>Stops</h4><p>Cap each trade: if the spread keeps widening past, say, $z = 3$–$4$, cut the position rather than hope.</p></div>
+      <div class="card"><span class="ic">📏</span><h4>Limits</h4><p>Position-size and per-pair limits so no single relationship can dominate the book.</p></div>
+      <div class="card"><span class="ic">⚖️</span><h4>Exposure</h4><p>Keep legs balanced (market-neutral) and diversify across many pairs to smooth results.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> When pairs break</div>
+      <p>A pair "breaks" when a <strong>structural change</strong> snaps the leash — a merger, new regulation, a changed business model, or a regime shift. The historical relationship no longer holds, so the spread may never revert. This is why cointegration must be <em>monitored continuously</em>, not assumed once and forgotten.</p>
+    </div>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> Industry application</div>
+      <p>Pairs and stat arb are the engine of <strong>market-neutral funds</strong>: by holding offsetting long and short legs, they aim to profit from relative mispricings while staying insulated from the overall market direction.</p>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A mean reverting series shows a price with z-score of −2.5. What does a reversion trader do?</summary>
+      <div class="ans">BUY. A z-score of −2.5 means the price is oversold — well below its mean. A mean-reversion trader buys, expecting the price to rise back toward the average ($z \to 0$).</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why is correlation not enough to choose a pair?</summary>
+      <div class="ans">Correlation only captures short-term co-movement; two correlated assets can still drift apart permanently. Pairs trading needs <em>cointegration</em> — a stable long-term tie (the "leash") that forces the spread back to its mean. Without it, there is no reliable convergence to trade.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: A spread has mean 5, std 2, and currently sits at 1. What is the z-score and the action?</summary>
+      <div class="ans">$z = (1 - 5)/2 = -2$. The spread is at the extreme low, so $z < -2$-ish → <strong>LONG the spread</strong> (long $A$, short $B$), expecting it to revert up toward 5. Exit as it returns near $z = 0$.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Arbitrage</strong> is risk-free in theory; <strong>statistical arbitrage</strong> is probabilistic and can lose.</li>
+        <li><strong>Mean reversion</strong> bets prices snap back to a stable average — the opposite of momentum.</li>
+        <li>Reversion needs <strong>stationarity</strong>: a stable mean to measure "too far" against.</li>
+        <li>The <strong>z-score</strong> $z=\frac{x-\mu}{\sigma}$ scales stretch: $z>2$ sell, $z<-2$ buy, $z\approx0$ exit.</li>
+        <li><strong>Pairs trading</strong> trades the spread $A-\beta B$, not raw prices — and needs <strong>cointegration</strong>, not just correlation.</li>
+        <li><strong>Trade relationships, not prices</strong> — with stops, limits and constant monitoring for breaks.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="05-backtesting-biases.html"><div class="dir">← Previous</div><div class="ttl">Backtesting Systems &amp; Biases</div></a>
+      <a class="next" href="07-portfolio-risk.html"><div class="dir">Next →</div><div class="ttl">Portfolio Construction &amp; Risk Management</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 6 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 10 · Strategy Robustness &amp; Validation</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">10</span> Module 10</span>
+      <h1>Strategy Robustness &amp; Validation</h1>
+      <p class="lede">The most important lesson in quant: a good backtest is not a good strategy. How professionals stress-test ideas across regimes, fight overfitting, and decide what is actually safe to deploy.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Quant Research &amp; Evaluation</span>
+        <span class="badge">Source: Session 10</span>
+        <span class="badge teal">Capstone</span>
+      </div>
+    </div>
+
+    <h2>The most important lesson in quant</h2>
+    <p>You have built the full pipeline: market data, alpha signals, backtesting, portfolio construction, machine learning, and infrastructure. Now comes the lesson that separates a researcher from a gambler.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Core idea</div>
+      <p>A <strong>good backtest <em>≠</em> a good strategy</strong>. A backtest only describes what <em>would have</em> happened on data you already own. It says nothing, by itself, about what will happen with real money tomorrow.</p>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Opening question</div>
+      <p>A strategy reports <strong>CAGR = 20%</strong> and <strong>Sharpe = 2.0</strong>. Should we deploy it tomorrow? <strong>No — not without robustness evidence.</strong> Strong historical numbers are necessary but never sufficient. We first need to know <em>why</em> it worked and whether that reason still holds.</p>
+    </div>
+    <p>For reference, the headline metrics are the Sharpe ratio and CAGR you already know:</p>
+    <div class="formula">
+      <span class="label">Sharpe ratio</span>
+      $$ S = \frac{R_p - R_f}{\sigma_p} $$
+    </div>
+    <p>where $R_p$ is portfolio return, $R_f$ the risk-free rate and $\sigma_p$ the return volatility. This module is deliberately light on new formulas — the skill being taught is <em>judgement</em>, not arithmetic.</p>
+
+    <h2>Why strategies fail</h2>
+    <p>Backtests and reality diverge for a handful of recurring reasons. Knowing them turns "it broke and I don't know why" into a checklist you can audit.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧪</span><h4>Overfitting</h4><p>The model learned noise in the sample, not a real, repeatable pattern.</p></div>
+      <div class="card"><span class="ic">🌊</span><h4>Regime changes</h4><p>The market environment shifts; the edge was tied to conditions that ended.</p></div>
+      <div class="card"><span class="ic">💸</span><h4>Transaction costs</h4><p>Fees, spread and slippage ignored in the backtest quietly erase the edge.</p></div>
+      <div class="card"><span class="ic">🏁</span><h4>Competition</h4><p>Other quants find the same signal and arbitrage it away.</p></div>
+      <div class="card"><span class="ic">❓</span><h4>Bad assumptions</h4><p>Unrealistic fills, look-ahead bias, survivorship in the data.</p></div>
+      <div class="card"><span class="ic">🎲</span><h4>Pure luck</h4><p>The result was a random outcome that will not repeat out of sample.</p></div>
+    </div>
+
+    <h3>Backtest vs reality</h3>
+    <p>The gap is not academic. A strategy that shows <strong>+40%</strong> in backtest can deliver <strong>−10%</strong> live. The numbers did not lie — they were measured on the wrong thing.</p>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Case study — the 40% backtest</div>
+      <p>A strategy backtests at <strong>CAGR = 40%, Sharpe = 3.0</strong> — numbers that look almost too good. Deployed live, it <em>loses money</em>. What went wrong? Almost always one of: <strong>overfitting, data snooping, hidden costs, a regime shift,</strong> or <strong>pure luck</strong>. A Sharpe of 3.0 from a retail-scale research project should raise suspicion, not excitement.</p>
+    </div>
+
+    <h2>Market regimes</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — market regime</div>
+      <p>A <strong>regime</strong> is the prevailing market environment, characterised by its <strong>volatility, trend, liquidity</strong> and <strong>investor behaviour</strong>. Broadly: <strong>bull</strong> (rising), <strong>bear</strong> (falling), <strong>crisis</strong> (extreme stress) and <strong>sideways</strong> (range-bound) markets.</p>
+    </div>
+    <p>A strategy is only ever tested against the regimes that happened to occur in its sample. Three recent episodes show how different the environment can be:</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🦠</span><h4>COVID crash (2020)</h4><p>Extreme volatility, panic selling, then a rapid recovery — all within months.</p></div>
+      <div class="card"><span class="ic">📈</span><h4>Rate hikes</h4><p>Rising rates, falling growth stocks, broad sector rotation out of long-duration assets.</p></div>
+      <div class="card"><span class="ic">🤖</span><h4>AI boom</h4><p>Strong tech performance, momentum dominance, highly concentrated leadership.</p></div>
+    </div>
+
+    <h3>Performance is regime-dependent</h3>
+    <p>The same logic produces very different results depending on the regime it meets:</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Regime</th><th>Typical performance</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Bull</td><td>Good</td><td>Trends persist; long/momentum exposure is rewarded.</td></tr>
+        <tr><td>Bear</td><td>Mixed</td><td>Depends heavily on whether the strategy can go short or de-risk.</td></tr>
+        <tr><td>Crisis</td><td>Weak</td><td>Correlations spike, liquidity vanishes, normal relationships break.</td></tr>
+        <tr><td>Recovery</td><td>Strong</td><td>Sharp rebounds favour strategies that re-enter risk quickly.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Case study — "COVID broke my strategy"</div>
+      <p>A strategy was <strong>strong in 2017–2019</strong> and then <strong>failed in 2020</strong>. It had quietly learned the calm, trending, low-volatility regime of those years. When the regime flipped to crisis, the assumptions it relied on no longer held.</p>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+timeline
+  title Regimes a 2017-2024 strategy lived through
+  2017-2019 : Calm bull : Low vol, steady trend
+  2020 : COVID crisis : Extreme vol, panic, rebound
+  2022 : Rate hikes : Growth selloff, rotation
+  2023-2024 : AI boom : Momentum, concentration
+      </pre>
+      <span class="cap">Markets are not stationary — each block is a different environment your strategy must survive.</span>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Key lesson</div>
+      <p><strong>Strategies are not permanent. Markets evolve.</strong> An edge that worked is not an edge that will keep working — robustness is about whether it survives <em>conditions it has not yet seen</em>.</p>
+    </div>
+
+    <h2>Overfitting revisited</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — overfitting</div>
+      <p><strong>Overfitting</strong> is learning the <em>noise</em> in your sample instead of the <em>signal</em>. The model memorises random quirks of past data that will not repeat, so it looks brilliant in-sample and falls apart out-of-sample.</p>
+    </div>
+    <p>The central question to ask of any backtest: is this <strong>repeatable performance</strong> or a <strong>random outcome</strong>? Several warning signs tip you off:</p>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Warning signs of overfitting</div>
+      <ul>
+        <li><strong>Too many parameters</strong> — each free knob is another chance to fit noise.</li>
+        <li><strong>Too many rules</strong> — bolted-on conditions that "fix" specific bad trades.</li>
+        <li><strong>Too much optimization</strong> — grid-searching until the curve looks perfect.</li>
+        <li><strong>An unrealistically smooth equity curve</strong> — a very high Sharpe with almost no drawdowns is a red flag, not a trophy.</li>
+      </ul>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Example — 25 parameters, 98% accuracy</div>
+      <p>A model uses <strong>25 parameters</strong> and reports <strong>98% accuracy</strong> in-sample. Trust it? <strong>No.</strong> With that many degrees of freedom you can fit almost any history. The "amazing backtest" routinely becomes a <em>terrible out-of-sample</em> result.</p>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Key lesson</div>
+      <p><strong>Simple strategies often generalize better.</strong> Fewer parameters mean fewer chances to fit noise and a better shot at surviving new data.</p>
+    </div>
+
+    <h2>Out-of-sample testing</h2>
+    <p>The antidote to overfitting is to test on data the model has never seen.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — out-of-sample testing</div>
+      <p>Hold back a slice of data the model never touches during development, then evaluate on it. The point is to <strong>predict future performance</strong>, not to <strong>explain past performance</strong>. In-sample results explain the past; out-of-sample results estimate the future.</p>
+    </div>
+    <p>The standard split has three roles:</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🏗️</span><h4>Train</h4><p>Fit the model and choose its parameters on this data.</p></div>
+      <div class="card"><span class="ic">🔧</span><h4>Validate</h4><p>Tune and compare candidates; pick the best configuration.</p></div>
+      <div class="card"><span class="ic">🔒</span><h4>Test</h4><p>Touched once, at the end, to get an honest estimate of generalization.</p></div>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Train Sharpe 2.5 vs test Sharpe 0.4 — deploy?</div>
+      <ol class="steps">
+        <li>On the training data the strategy reports a strong $S_{\text{train}} = 2.5$.</li>
+        <li>On untouched test data it collapses to $S_{\text{test}} = 0.4$.</li>
+        <li>Measure the degradation: the retained edge is $\frac{0.4}{2.5} = 0.16$, i.e. only <strong>~16%</strong> of the in-sample Sharpe survives.</li>
+        <li>A drop this large is the signature of overfitting — the training Sharpe was mostly fitted noise.</li>
+      </ol>
+      <div class="result">Do <strong>not</strong> deploy. A positive test Sharpe alone is not enough; the huge train→test drop means the strategy is <strong>not robust</strong> and needs more evidence before risking capital.</div>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Key lesson</div>
+      <p><strong>Backtest quality matters; robustness matters more.</strong> A modest-but-stable out-of-sample result beats a spectacular-but-fragile in-sample one every time.</p>
+    </div>
+
+    <h2>Walk-forward testing</h2>
+    <p>A single train/test split tests survival across <em>one</em> transition. <strong>Walk-forward testing</strong> repeats the process across many rolling windows: train, test on the next block, slide the window forward, retrain, and repeat.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  subgraph W1["Window 1"]
+    T1[Train 2018-2020] --> E1([Test 2021])
+  end
+  subgraph W2["Window 2"]
+    T2[Train 2019-2021] --> E2([Test 2022])
+  end
+  subgraph W3["Window 3"]
+    T3[Train 2020-2022] --> E3([Test 2023])
+  end
+  E1 --> T2
+  E2 --> T3
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class T1,T2,T3 s
+  class E1,E2,E3 d
+      </pre>
+      <span class="cap">Rolling train→test windows. Each model is validated only on data <em>after</em> the period it was trained on, then the window advances.</span>
+    </div>
+    <p>The contrast with the traditional one-shot split is sharp:</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Traditional split</th><th>Walk-forward</th></tr></thead>
+      <tbody>
+        <tr><td>Number of tests</td><td>One split</td><td>Many splits</td></tr>
+        <tr><td>Adaptation</td><td>Static — train once</td><td>Adaptive — retrain repeatedly</td></tr>
+        <tr><td>Realism</td><td>Less realistic</td><td>More realistic (mirrors live retraining)</td></tr>
+        <tr><td>Regime coverage</td><td>Whatever the one test holds</td><td>Exposes the model to several regimes</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Example — rolling the window</div>
+      <p>Train on <strong>2018–2020</strong>, test on <strong>2021</strong>. Then retrain and test on <strong>2022</strong>, and so on. If results stay decent across every window, the edge is plausibly real; if it works in some windows and dies in others, you have just <em>detected regime sensitivity</em> before it cost you money.</p>
+    </div>
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> One backtest or ten walk-forward tests?</div>
+      <p>Ten walk-forward tests, every time. Benefits: it is <strong>more realistic</strong>, it <strong>detects regime sensitivity</strong>, and it gives <strong>better validation</strong> because the strategy must prove itself repeatedly rather than once.</p>
+    </div>
+
+    <h2>The professional quant workflow</h2>
+    <p>In a real desk, research is a funnel that <em>rejects</em> far more than it ships. Most ideas die before production — and that is the process working as intended.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Idea]) --> B([Research])
+  B --> C([Validation])
+  C --> D([Robustness])
+  D -->|Survives| E([Production])
+  B -.->|Weak idea| A
+  C -.->|Fails OOS| A
+  D -.->|Fragile / regime-bound| A
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E d
+      </pre>
+      <span class="cap">Idea → Research → Validation → Robustness → Production. Dashed arrows are the rejections — the filter that makes the pipeline trustworthy.</span>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Why most ideas dying is normal</div>
+      <p><strong>Research is a filtering process.</strong> Most ideas never reach production, and most strategies fail validation. Rejecting weak ideas cheaply, before they trade, is the whole point — not a sign of failure.</p>
+    </div>
+    <p>A typical project arc runs over a few weeks: <strong>Week 1</strong> idea, <strong>Week 2</strong> data, <strong>Week 3</strong> signal, <strong>Week 4</strong> backtest, <strong>Week 5</strong> validation, <strong>Week 6</strong> the deployment decision. Notice how much of it is testing and judgement rather than the original idea.</p>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> What successful teams emphasise</div>
+      <p><strong>Process, validation and risk management</strong> — not just returns. A team that controls its losers and trusts its process beats one chasing the highest backtest Sharpe.</p>
+    </div>
+
+    <h2>Final project expectations</h2>
+    <p>Your capstone should read like a small research report, not a single lucky backtest. Cover all six components:</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🗂️</span><h4>Dataset</h4><p>Clean, clearly sourced data with the period stated.</p></div>
+      <div class="card"><span class="ic">📐</span><h4>Indicators</h4><p>The features/signals you computed and why.</p></div>
+      <div class="card"><span class="ic">🔁</span><h4>Signal logic</h4><p>Explicit, reproducible entry/exit rules.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Backtest results</h4><p>Returns, Sharpe, drawdown — and a benchmark.</p></div>
+      <div class="card"><span class="ic">📉</span><h4>Visualizations</h4><p>Equity curve and supporting charts.</p></div>
+      <div class="card"><span class="ic">🧠</span><h4>Analysis</h4><p>Interpretation: what worked, what didn't, and why.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Common project mistakes</div>
+      <ul>
+        <li><strong>No benchmark</strong> — "+15%" is meaningless without comparing to buy-and-hold.</li>
+        <li><strong>No interpretation</strong> — numbers reported, but never explained.</li>
+        <li><strong>Overfitted logic</strong> — too many rules tuned to the sample.</li>
+        <li><strong>Missing charts</strong> — no equity curve to inspect the path.</li>
+        <li><strong>Weak conclusions</strong> — no honest statement of robustness or limits.</li>
+      </ul>
+    </div>
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> What makes a good quant</div>
+      <p><strong>Curiosity</strong> to ask why, <strong>skepticism</strong> of results that look too good, <strong>discipline</strong> to follow the process, and a habit of <strong>validation</strong> over hope.</p>
+    </div>
+
+    <h2>Self-check</h2>
+    <details class="quiz">
+      <summary>Self-check: A strategy shows CAGR 20% and Sharpe 2.0. Deploy tomorrow?</summary>
+      <div class="ans">No. Strong historical metrics are necessary but not sufficient. Before deploying you need robustness evidence — out-of-sample and walk-forward results, an understanding of which regimes it relied on, and realistic transaction costs. Good backtest ≠ good strategy.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Train Sharpe is 2.5 but test Sharpe is 0.4. What does this tell you?</summary>
+      <div class="ans">The strategy is overfit. Only about 16% of the in-sample Sharpe survives out-of-sample, so most of the training performance was fitted noise. Do not deploy — the large train→test drop means it is not robust.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why prefer walk-forward testing over a single train/test split?</summary>
+      <div class="ans">Walk-forward retrains and tests across many rolling windows, so the strategy must prove itself repeatedly across different periods and regimes. It is more realistic (it mirrors how models are retrained live), it detects regime sensitivity, and it provides stronger validation than a single static split.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Most research ideas never reach production. Is the process broken?</summary>
+      <div class="ans">No — that is the process working. Research is a filtering funnel whose job is to reject weak ideas cheaply, before they trade real money. Successful teams emphasise process, validation and risk management, not just chasing returns.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Backtests can mislead</strong> — a good backtest is not a good strategy.</li>
+        <li><strong>Markets change</strong> — strategies are not permanent; regimes shift.</li>
+        <li><strong>Validation is critical</strong> — out-of-sample and walk-forward testing predict the future, not just explain the past.</li>
+        <li><strong>Robustness matters more</strong> than raw backtest quality; simple often generalizes better.</li>
+        <li><em>"The goal is not to find strategies that worked, but strategies that continue to work."</em></li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="09-infrastructure-kdb.html"><div class="dir">← Previous</div><div class="ttl">Quant Infrastructure &amp; KDB+/q</div></a>
+      <a class="next" href="../practice/practice-test-1.html"><div class="dir">Next →</div><div class="ttl">Practice Test 1</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 10 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

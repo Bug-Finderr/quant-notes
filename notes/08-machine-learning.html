@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 8 · Machine Learning for Trading</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">8</span> Module 08</span>
+      <h1>Machine Learning for Trading</h1>
+      <p class="lede">Using historical data to predict returns — what a feature is, why validation is non-negotiable, and how overfitting quietly destroys strategies that look perfect on paper.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Feature Engineering &amp; Validation</span>
+        <span class="badge">Source: Session 8</span>
+        <span class="badge teal">Predictive Modelling</span>
+      </div>
+    </div>
+
+    <h2>What problem is ML solving?</h2>
+    <p>The question that drives every ML model in trading is simple: <strong>can historical data predict future returns?</strong> If past prices, volumes and volatility carry any repeatable structure, then a model can <em>identify useful patterns</em> and turn them into <em>trading signals</em>.</p>
+    <p>We already build signals by hand. <strong>Momentum</strong>, <strong>mean reversion</strong> and <strong>volume</strong> rules are explicit, human-written if/then statements. ML asks a different question: instead of writing the rule, can we let an algorithm <em>learn</em> the rule from the data?</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Rule-based signals</th><th>Machine learning</th></tr></thead>
+      <tbody>
+        <tr><td>How the rule is made</td><td>Hand-written by a researcher</td><td>Learned from historical data</td></tr>
+        <tr><td>Inputs</td><td>One or two indicators</td><td>Many features at once</td></tr>
+        <tr><td>Flexibility</td><td>Rigid, fixed logic</td><td>Captures complex, non-linear relationships</td></tr>
+        <tr><td>Interpretability</td><td>Easy to explain</td><td>Harder to interpret</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>What is machine learning?</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Machine learning</div>
+      <p><strong>Machine learning</strong> is the practice of <em>learning patterns from historical data</em>, using <strong>features</strong> as inputs to <strong>generate predictions</strong> about something we care about — here, future returns.</p>
+    </div>
+    <p>Quant firms lean on ML because the modern data environment plays to its strengths:</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🗄️</span><h4>Large datasets</h4><p>Years of tick-level prices, volumes and quotes across thousands of assets.</p></div>
+      <div class="card"><span class="ic">🎛️</span><h4>Many variables</h4><p>Dozens or hundreds of candidate inputs that no human can weigh by hand.</p></div>
+      <div class="card"><span class="ic">🕸️</span><h4>Complex relationships</h4><p>Non-linear interactions a simple rule cannot express.</p></div>
+      <div class="card"><span class="ic">⚡</span><h4>Scalable</h4><p>One trained model can score the entire universe automatically.</p></div>
+    </div>
+    <p>ML does not replace the research workflow — it slots into one stage of it:</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Data]) --> B([Features])
+  B --> C([Model])
+  C --> D([Prediction])
+  D --> E([Backtest])
+  E -.->|Refine features / model| B
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E d
+      </pre>
+      <span class="cap">Where ML fits in research: raw data becomes features, a model maps features to a prediction, and the backtest decides whether to keep going.</span>
+    </div>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> Who does this</div>
+      <p>Firms built largely on data-driven and ML-style research include <strong>Renaissance Technologies</strong>, <strong>Two Sigma</strong>, <strong>Citadel</strong> and <strong>AQR</strong>.</p>
+    </div>
+
+    <h2>Prediction vs explanation — and why ML is not magic</h2>
+    <p>There is a genuine trade-off between the two approaches. A hand-written rule is <strong>easy to explain</strong>: "buy when the 20-day return is positive." An ML model is <strong>more flexible</strong> but <strong>harder to interpret</strong> — it may use fifty features in combinations no one can narrate.</p>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> ML is not magic</div>
+      <ul>
+        <li><strong>Markets are noisy</strong> — most price movement is random, not signal.</li>
+        <li><strong>Relationships change</strong> — a pattern that held in 2020 can vanish by 2024.</li>
+        <li><strong>No guaranteed profits</strong> — a fancy model is still a bet, not a certainty.</li>
+        <li><strong>Validation is critical</strong> — without it, you cannot tell luck from skill.</li>
+      </ul>
+    </div>
+
+    <h2>Features: the inputs to a model</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Feature</div>
+      <p>A <strong>feature</strong> is an <em>input variable</em>: a numerical representation of some piece of information the model uses to make a prediction. The thing being predicted (e.g. the next day's return) is the <strong>target</strong>.</p>
+    </div>
+    <p>Typical features are derived from raw OHLCV data:</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">📈</span><h4>5-day return</h4><p>Short-horizon momentum.</p></div>
+      <div class="card"><span class="ic">🗓️</span><h4>20-day return</h4><p>Medium-horizon trend.</p></div>
+      <div class="card"><span class="ic">🌊</span><h4>Rolling volatility</h4><p>Recent risk / dispersion of returns.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Volume ratio</h4><p>Today's volume vs its recent average.</p></div>
+    </div>
+    <p>A concrete setup might use <strong>return, volatility and volume ratio</strong> as features, with <strong>future return</strong> as the target.</p>
+
+    <h3>Good features vs bad features</h3>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">✅</span><h4>Good features</h4><p><strong>Relevant</strong> (plausibly linked to returns), <strong>stable</strong> (behave consistently over time), and <strong>intuitive</strong> (you can explain why they matter).</p></div>
+      <div class="card"><span class="ic">⛔</span><h4>Bad features</h4><p><strong>Random</strong> (no real link), <strong>unstable</strong> (meaning shifts), or contain <strong>future information</strong> — the cardinal sin of leakage.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> The trap: future information (leakage)</div>
+      <p>A feature must use <em>only</em> information available <strong>at decision time</strong>. "Tomorrow's return" is not a feature — it is the answer. Including any value that would not be known until after the trade leaks the future into the model and produces backtests that look brilliant and fail instantly when traded live.</p>
+    </div>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">●</span> Feature explosion</div>
+      <p>More features → more complexity → <strong>higher overfitting risk</strong>. Adding inputs is cheap, but every extra feature gives the model another way to fit noise. More is not better.</p>
+    </div>
+
+    <h2>Validation: training data vs test data</h2>
+    <p>Validation exists to answer one question: <strong>will this model work on data it has never seen?</strong> That property is called <strong>generalization</strong>, and it is the only thing that matters for live trading.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🎓</span><h4>Training data</h4><p>Historical examples the model <strong>learns from</strong> to build its rule.</p></div>
+      <div class="card"><span class="ic">🔒</span><h4>Test data</h4><p><strong>Unseen</strong> data held back to evaluate performance and <strong>simulate the future</strong>.</p></div>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Example split</div>
+      <p>Train on <strong>2019–2023</strong>, then test on <strong>2024–2025</strong>. The model never touches the 2024–2025 data while learning, so its performance there is an honest proxy for how it would have traded going forward.</p>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Never peek into the future</div>
+      <p>No future information may enter training. This is <strong>information leakage</strong>, and it produces unrealistically good results that evaporate live. Validation only means something if the test set is genuinely untouched.</p>
+    </div>
+
+    <h2>Overfitting: memorizing noise</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Overfitting</div>
+      <p><strong>Overfitting</strong> is when a model <em>memorizes noise</em> instead of learning real structure. The tell-tale signature is <strong>strong training performance with weak test performance</strong> — it generalizes poorly.</p>
+    </div>
+    <p>The core distinction is <strong>signal vs noise</strong>: a <strong>signal</strong> is a <em>persistent pattern</em> that recurs out of sample; <strong>noise</strong> is <em>random variation</em> that happens not to repeat. An overfit model has confused the second for the first.</p>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Which model do you trust?</div>
+      <ol class="steps">
+        <li><strong>Model A</strong> scores <strong>95% on training</strong> but only <strong>48% on test</strong> — a huge gap between what it learned and what it can repeat.</li>
+        <li><strong>Model B</strong> scores <strong>60% on training</strong> and <strong>58% on test</strong> — a tiny gap; its test performance nearly matches its training performance.</li>
+        <li>A 95% → 48% collapse means Model A memorized the training set's noise; 48% is no better than a coin flip on unseen data.</li>
+        <li>Model B's small train/test gap shows it captured a real, repeatable pattern.</li>
+      </ol>
+      <div class="result">Trust <strong>Model B</strong>. A lower-but-consistent score generalizes; a sky-high training score that craters on test data is the classic overfitting signature.</div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🐛</span><h4>Why it happens</h4><p>Too many features, small datasets, excessive model complexity — and markets that are inherently noisy (news, economic shocks, investor behaviour, randomness).</p></div>
+      <div class="card"><span class="ic">🛡️</span><h4>How to reduce it</h4><p>Use <strong>simpler models</strong>, gather <strong>more data</strong>, insist on <strong>out-of-sample testing</strong>, and engineer <strong>better features</strong>.</p></div>
+    </div>
+
+    <h2>Out-of-sample testing &amp; walk-forward validation</h2>
+    <p><strong>Out-of-sample testing</strong> evaluates the model on <em>unseen, independent</em> data, giving a realistic proxy for future performance. It is more honest than in-sample scores, validates better, and exposes overfitting early.</p>
+    <p><strong>Walk-forward validation</strong> makes this repeatable: train on a window, test on the next slice, then roll the window forward and repeat. The model is always tested on data that came <em>after</em> its training window — exactly how it would face the real world.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  subgraph R1[Round 1]
+    A1([Train])-->B1([Test])
+  end
+  subgraph R2[Round 2]
+    A2([Train])-->B2([Test])
+  end
+  subgraph R3[Round 3]
+    A3([Train])-->B3([Test])
+  end
+  B1 -.->|move window| A2
+  B2 -.->|move window| A3
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A1,A2,A3 s
+  class B1,B2,B3 d
+      </pre>
+      <span class="cap">Walk-forward validation: train, test on the next window, move the window forward, repeat — so every test is genuinely out of sample.</span>
+    </div>
+
+    <h3>Evaluating predictions: R², MAE, MSE</h3>
+    <p>We measure prediction quality to compare models and detect overfitting. The common metrics are <strong>R²</strong>, <strong>MAE</strong> (mean absolute error) and <strong>MSE</strong> (mean squared error). The course focuses on <strong>R²</strong>.</p>
+    <div class="formula">
+      <span class="label">Coefficient of determination</span>
+      $$ R^2 = 1 - \frac{SS_{res}}{SS_{tot}} $$
+    </div>
+    <p>where the residual and total sums of squares are</p>
+    <div class="formula">
+      <span class="label">Prediction error vs total variation</span>
+      $$ SS_{res} = \sum(\text{actual}-\text{predicted})^2 \qquad SS_{tot} = \sum(\text{actual}-\overline{\text{actual}})^2 $$
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Reading R²</div>
+      <ul>
+        <li>$R^2 = 1$ — <strong>perfect</strong> predictions ($SS_{res}=0$).</li>
+        <li>$R^2 = 0$ — <strong>no better than predicting the mean</strong> every time.</li>
+        <li>$R^2 < 0$ — <strong>worse than the mean</strong>; the model actively hurts.</li>
+      </ul>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Computing R² by hand</div>
+      <ol class="steps">
+        <li>Actual values $[10, 12, 14]$, predicted $[11, 12, 13]$. The mean of the actuals is $\overline{\text{actual}} = \tfrac{10+12+14}{3} = 12$.</li>
+        <li>Residual sum of squares: $SS_{res} = (10-11)^2 + (12-12)^2 + (14-13)^2 = 1 + 0 + 1 = 2$.</li>
+        <li>Total sum of squares: $SS_{tot} = (10-12)^2 + (12-12)^2 + (14-12)^2 = 4 + 0 + 4 = 8$.</li>
+        <li>Combine: $R^2 = 1 - \dfrac{SS_{res}}{SS_{tot}} = 1 - \dfrac{2}{8}$.</li>
+      </ol>
+      <div class="result">$R^2 = 1 - 0.25 = \mathbf{0.75}$. The model explains 75% of the variation in the actual values — clearly better than just predicting the mean.</div>
+    </div>
+
+    <h2>Models: regression and decision trees</h2>
+    <h3>Linear regression intuition</h3>
+    <p>A linear regression takes feature inputs — <strong>momentum, volatility, volume</strong> — and combines them with learned weights to output a <strong>predicted return</strong>. For example: positive momentum, low volatility and high volume might combine into a positive predicted future return.</p>
+    <div class="formula">
+      <span class="label">Linear prediction</span>
+      $$ \hat{r} = \beta_0 + \beta_1\,\text{momentum} + \beta_2\,\text{volatility} + \beta_3\,\text{volume} $$
+    </div>
+
+    <h3>Decision trees</h3>
+    <p>A <strong>decision tree</strong> is a series of yes/no decisions arranged like a flowchart. It is <strong>easy to interpret</strong> — you can read the path that led to any decision.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TD
+  A{Volume &gt; average?} -->|Yes| B{Momentum positive?}
+  A -->|No| H([Hold])
+  B -->|Yes| C([Buy])
+  B -->|No| H
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B s
+  class C,H d
+      </pre>
+      <span class="cap">A simple decision tree: only when volume is above average <em>and</em> momentum is positive does it signal Buy; otherwise Hold.</span>
+    </div>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Aspect</th><th>Linear regression</th><th>Decision trees</th></tr></thead>
+      <tbody>
+        <tr><td>Complexity</td><td>Simpler, faster</td><td>More flexible, more complex</td></tr>
+        <tr><td>Relationships</td><td>Linear weighting of inputs</td><td>Non-linear, rule-based splits</td></tr>
+        <tr><td>Overfitting risk</td><td>Lower</td><td>Higher (can split until it memorizes)</td></tr>
+        <tr><td>Interpretability</td><td>Coefficients per feature</td><td>Readable decision path</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Why ML often fails in finance</h2>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> The five reasons ML disappoints in markets</div>
+      <ul>
+        <li><strong>Noise</strong> — most movement is random, drowning real signal.</li>
+        <li><strong>Regime changes</strong> — the relationship the model learned stops holding.</li>
+        <li><strong>Overfitting</strong> — great in-sample, useless out-of-sample.</li>
+        <li><strong>Transaction costs</strong> — fees, spread and slippage erase a thin edge.</li>
+        <li><strong>Signal decay</strong> — once an edge is found and traded, it fades.</li>
+      </ul>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: Why might ML help when many candidate signals exist?</summary>
+      <div class="ans">Because ML can weigh <em>many features at once</em> and capture complex, non-linear interactions between them — something hand-written rules with one or two indicators cannot do. With dozens of weak signals, a model can combine them into a stronger, scalable prediction.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Is "tomorrow's return" a valid feature for predicting tomorrow's return?</summary>
+      <div class="ans">No. It is not known at decision time — it is the answer itself. Using it is <strong>information leakage</strong>, which makes backtests look perfect and fail live. "Today's volume" is a valid feature; "tomorrow's return" is not.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Model A scores 95% train / 48% test; Model B scores 60% / 58%. Which is overfit?</summary>
+      <div class="ans">Model A. The large gap between training (95%) and test (48%) is the signature of overfitting — it memorized noise. Model B's small gap (60% vs 58%) shows it generalizes, so it is the trustworthy one despite the lower headline score.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Why not just train on all available data?</summary>
+      <div class="ans">Because then there is no unseen data left to test on. Without a held-out test set you cannot measure generalization, you risk training on the future (leakage), and you have no way to detect overfitting — so you get false confidence in a model that may not work live.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Features matter</strong> — relevant, stable, intuitive, and never leaking the future.</li>
+        <li><strong>Validation matters</strong> — test on unseen data; train/test splits exist to measure generalization.</li>
+        <li><strong>Overfitting is dangerous</strong> — a big train/test gap means memorized noise, not signal.</li>
+        <li><strong>Simpler can be better</strong> — fewer features and simpler models often generalize more.</li>
+        <li><strong>ML is a tool, not magic</strong> — markets are noisy and there are no guaranteed profits.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="07-portfolio-risk.html"><div class="dir">← Prev</div><div class="ttl">Portfolio Construction &amp; Risk Management</div></a>
+      <a class="next" href="09-infrastructure-kdb.html"><div class="dir">Next →</div><div class="ttl">Quant Infrastructure &amp; KDB+/q</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 8 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

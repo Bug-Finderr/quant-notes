@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 7 · Portfolio Construction &amp; Risk Management</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">7</span> Module 07</span>
+      <h1>Portfolio Construction &amp; Risk Management</h1>
+      <p class="lede">A great signal can still lose money if it is held badly. This module covers how quants spread capital across assets, why correlation drives diversification, and the risk metrics that decide whether a strategy is actually worth running.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Risk &amp; Evaluation</span>
+        <span class="badge">Source: Session 7</span>
+        <span class="badge teal">Core skill</span>
+      </div>
+    </div>
+
+    <h2>Why portfolios exist</h2>
+    <p>A <strong>portfolio</strong> is simply a collection of positions held at the same time. We build portfolios instead of betting everything on one idea for three connected reasons:</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🧯</span><h4>Reduce concentration risk</h4><p>Avoid having one asset decide your entire outcome.</p></div>
+      <div class="card"><span class="ic">💸</span><h4>Spread capital</h4><p>Distribute money across many assets and ideas.</p></div>
+      <div class="card"><span class="ic">⚖️</span><h4>Improve risk-adjusted returns</h4><p>Earn more return per unit of risk, not just more return.</p></div>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Core idea</div>
+      <p>The goal is not to <em>maximise return</em> at any cost. It is to maximise <strong>return per unit of risk</strong>. A portfolio is the tool that lets us shape risk deliberately instead of accepting whatever one asset hands us.</p>
+    </div>
+
+    <h3>Concentration risk</h3>
+    <p>Concentration risk is what happens when <strong>too much capital sits in one asset</strong>. It is a double-edged sword: a single position makes large gains possible, but it makes equally <em>large losses</em> possible. If that one asset gaps down, there is nothing to cushion the blow.</p>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> The trap</div>
+      <p>Concentration looks brilliant right up until it does not. The same factor that delivered an outsized gain can deliver an outsized loss. You are not being paid extra for that risk — you are just exposed to it.</p>
+    </div>
+
+    <h2>Diversification</h2>
+    <p><strong>Diversification</strong> means spreading risk so that no single outcome dominates the portfolio. By reducing dependence on one asset's fate, we get a result that is more stable than any of its parts.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">📉</span><h4>Lower volatility</h4><p>Independent ups and downs partially cancel out.</p></div>
+      <div class="card"><span class="ic">🧊</span><h4>Reduced concentration risk</h4><p>No single asset can sink the whole book.</p></div>
+      <div class="card"><span class="ic">〰️</span><h4>Smoother returns</h4><p>The equity curve gets steadier, less jagged.</p></div>
+      <div class="card"><span class="ic">🏗️</span><h4>Better stability</h4><p>Performance is more robust to surprises.</p></div>
+    </div>
+
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Portfolio A vs Portfolio B</div>
+      <p><strong>Portfolio A — 100% Apple.</strong> Every move in Apple is the whole story. One earnings miss and the account swings hard.</p>
+      <p><strong>Portfolio B — diversified basket.</strong> Apple is one name among many. A bad day for one stock is softened by the others, so the combined return is smoother and the downside is contained.</p>
+    </div>
+
+    <h2>Correlation intuition</h2>
+    <p>Here is the catch that trips up most beginners: <strong>diversification depends on correlation, not on the number of assets.</strong> Correlation measures whether assets move <em>together</em>.</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🔗</span><h4>Correlation = 1</h4><p>Perfect co-movement. The assets rise and fall in lockstep, so holding both is the same as holding one — <strong>no diversification benefit</strong>.</p></div>
+      <div class="card"><span class="ic">🎲</span><h4>Low correlation</h4><p>Assets move differently. When one dips, another may hold or rise, so their swings partly cancel — <strong>better diversification</strong>.</p></div>
+    </div>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <p><strong>More assets ≠ more diversification.</strong> Twenty tech stocks that all move together are barely more diversified than one. What you want is assets whose returns are <em>weakly</em> related, so their risks offset.</p>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TB
+  subgraph HIGH[High correlation ≈ 1]
+    direction LR
+    X1([Asset X]) --- Y1([Asset Y])
+  end
+  subgraph LOW[Low correlation]
+    direction LR
+    X2([Asset X]) --- Y2([Asset Y])
+  end
+  HIGH --> R1[Move together → risk adds up → NO benefit]
+  LOW --> R2[Move differently → risk offsets → diversified]
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class X1,Y1,X2,Y2,R1 s
+  class R2 d
+      </pre>
+      <span class="cap">Diversification is a function of correlation: only weakly related assets actually reduce portfolio risk.</span>
+    </div>
+
+    <h2>Portfolio allocation</h2>
+    <p>Allocation is the decision of <strong>how much capital goes into each asset</strong> — the set of <em>weights</em>. These weights determine how the portfolio behaves. Two common starting points:</p>
+    <div class="grid cols-2">
+      <div class="diagram">
+        <pre class="mermaid">
+pie showData
+  title Equal weight (5 assets)
+  "Asset A" : 20
+  "Asset B" : 20
+  "Asset C" : 20
+  "Asset D" : 20
+  "Asset E" : 20
+        </pre>
+        <span class="cap">Equal weight: every asset gets the same 20%. Simple and neutral.</span>
+      </div>
+      <div class="diagram">
+        <pre class="mermaid">
+pie showData
+  title Weighted (conviction-based)
+  "Asset A" : 40
+  "Asset B" : 25
+  "Asset C" : 15
+  "Asset D" : 10
+  "Asset E" : 10
+        </pre>
+        <span class="cap">Weighted: more capital to higher-conviction names (40/25/15/10/10).</span>
+      </div>
+    </div>
+    <p>Whichever scheme you choose, weights must sum to 100% of the capital you are deploying.</p>
+
+    <div class="callout note">
+      <div class="c-title"><span class="ic">▦</span> Quick check</div>
+      <p>If three positions are weighted 50% + 30% + 20%, they sum to <strong>100%</strong> — a fully invested portfolio with no leftover cash and no leverage.</p>
+    </div>
+
+    <h3>The construction pipeline</h3>
+    <p>Building a portfolio is a repeatable pipeline that turns raw assets into a measurable result:</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Assets]) --> B([Returns])
+  B --> C([Weights])
+  C --> D([Portfolio])
+  D --> E([Performance])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E d
+      </pre>
+      <span class="cap">Assets → Returns → Weights → Portfolio → Performance. Each stage feeds the next.</span>
+    </div>
+
+    <h2>What is risk?</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Risk</div>
+      <p><strong>Risk is uncertainty about future outcomes.</strong> We cannot know tomorrow's return in advance, so risk measures how widely the actual result might differ from what we expect.</p>
+    </div>
+    <p>Risk shows up in several forms, and a good risk process watches all of them:</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🌐</span><h4>Market risk</h4><p>The whole market moves against you (a broad selloff).</p></div>
+      <div class="card"><span class="ic">🏭</span><h4>Sector risk</h4><p>One industry (e.g. tech) takes a hit you are over-exposed to.</p></div>
+      <div class="card"><span class="ic">💧</span><h4>Liquidity risk</h4><p>You cannot exit a position without moving the price.</p></div>
+      <div class="card"><span class="ic">🧠</span><h4>Strategy risk</h4><p>Your specific edge stops working as the market adapts.</p></div>
+    </div>
+
+    <h2>Risk metrics</h2>
+    <p>To compare strategies fairly we need numbers, not feelings. These four metrics are the backbone of strategy evaluation.</p>
+
+    <h3>Volatility</h3>
+    <p><strong>Volatility</strong> measures how much returns vary around their average — it is the <strong>standard deviation of returns</strong>. Higher volatility means higher uncertainty: a stable portfolio drifts gently, while an unstable one swings wildly even if both end at the same place.</p>
+    <div class="callout note">
+      <div class="c-title"><span class="ic">▦</span> Reading it</div>
+      <p>Two strategies can post the same average return, yet the one with lower volatility is more dependable. Volatility is the raw "risk" number that feeds into nearly every other metric below.</p>
+    </div>
+
+    <h3>Sharpe ratio</h3>
+    <p>The <strong>Sharpe ratio</strong> answers the key question: <em>how much return am I getting per unit of risk?</em> Higher is better — it means more reward for the same wobble.</p>
+    <div class="formula">
+      <span class="label">Sharpe ratio</span>
+      $$ S = \dfrac{R_p - R_f}{\sigma_p} $$
+    </div>
+    <p>where $R_p$ is the portfolio return, $R_f$ the risk-free rate, and $\sigma_p$ the portfolio volatility. (When the risk-free rate is ignored for a quick comparison, it is just return divided by volatility.)</p>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Higher return is not always better</div>
+      <ol class="steps">
+        <li>Strategy A returns 10% with volatility 5%: $S_A = \dfrac{10\%}{5\%}$.</li>
+        <li>Strategy B returns 15% with volatility 15%: $S_B = \dfrac{15\%}{15\%}$.</li>
+        <li>Compute: $S_A = 2.0$ and $S_B = 1.0$.</li>
+      </ol>
+      <div class="result">Strategy A wins. Despite a <strong>lower</strong> headline return, A earns twice the return per unit of risk — that is the whole point of risk-adjusted thinking.</div>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A strategy returns 12% with volatility 6%. What is its Sharpe ratio?</summary>
+      <div class="ans">Ignoring the risk-free rate, $S = \dfrac{12\%}{6\%} = \mathbf{2.0}$. A Sharpe of 2 is strong — the strategy delivers two units of return for every unit of risk taken.</div>
+    </details>
+
+    <h3>Maximum drawdown</h3>
+    <p><strong>Maximum drawdown (MDD)</strong> is the largest peak-to-trough decline the portfolio suffers before recovering. It answers the gut-level question: <em>"what is the worst pain I would have lived through?"</em></p>
+    <div class="formula">
+      <span class="label">Maximum drawdown</span>
+      $$ \text{MDD} = \dfrac{\text{Trough} - \text{Peak}}{\text{Peak}} $$
+    </div>
+    <p>The cycle is always <strong>Peak → Decline → Recovery</strong>. A strategy can have a fine average return yet a brutal drawdown that would have forced you (or your investors) to quit at the bottom.</p>
+
+    <h3>Win rate</h3>
+    <p><strong>Win rate</strong> is the fraction of trades that make money:</p>
+    <div class="formula">
+      <span class="label">Win rate</span>
+      $$ \text{Win rate} = \dfrac{\#\text{ winning trades}}{\#\text{ total trades}} $$
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why a high win rate can mislead</div>
+      <p>A strategy can win 90% of the time and still <strong>lose money</strong> if the rare losses are huge. Imagine 9 wins of \$10 and 1 loss of \$200: that is a 90% win rate and a net loss of \$110. Profitability depends on win <em>size</em>, not just win <em>frequency</em>.</p>
+    </div>
+
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Metric</th><th>What it measures</th><th>Better when</th></tr></thead>
+      <tbody>
+        <tr><td>Volatility</td><td>Variability of returns (std dev)</td><td>Lower</td></tr>
+        <tr><td>Sharpe ratio</td><td>Return per unit of risk</td><td>Higher</td></tr>
+        <tr><td>Max drawdown</td><td>Worst peak-to-trough loss</td><td>Smaller (closer to 0)</td></tr>
+        <tr><td>Win rate</td><td>Share of profitable trades</td><td>Higher — but only with healthy win/loss size</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>Position sizing &amp; risk control</h2>
+    <p>Sizing answers a deceptively simple question: <strong>how much should we buy?</strong> The amount you actually put at risk is set by your position size and where your stop sits:</p>
+    <div class="formula">
+      <span class="label">Dollars at risk</span>
+      $$ \text{Risk} = \text{Position size} \times \text{Stop-loss }\% $$
+    </div>
+    <p>This is the lever that controls how much a single bad trade can cost you, independent of the signal itself.</p>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> Capital allocation</div>
+      <ol class="steps">
+        <li>Total capital is ₹100,000.</li>
+        <li>You allocate 10% to this position: $0.10 \times ₹100{,}000$.</li>
+        <li>Position size $= ₹10{,}000$.</li>
+      </ol>
+      <div class="result">A 10% allocation puts <strong>₹10,000</strong> into the trade. If your stop-loss is 5%, the dollars at risk are $₹10{,}000 \times 5\% = ₹500$.</div>
+    </div>
+
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Why sizing matters</div>
+      <p><strong>Good signal + bad sizing = bad outcome.</strong> The world's best edge will still blow up an account if every trade is oversized. Sizing converts a probabilistic edge into a survivable strategy.</p>
+    </div>
+
+    <h3>Exposure control</h3>
+    <p>The aim is to <strong>avoid hidden concentration</strong> — situations where positions that look independent are secretly the same bet. Holding ten technology names feels diversified, but it is really one large bet on the tech sector.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TB
+  P([Portfolio capital]) --> S1([Technology])
+  P --> S2([Healthcare])
+  P --> S3([Financials])
+  P --> S4([Energy])
+  S1 -.->|cap per sector| L([Position &amp; sector limits])
+  S2 -.-> L
+  S3 -.-> L
+  S4 -.-> L
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class P,S1,S2,S3,S4 s
+  class L d
+      </pre>
+      <span class="cap">Spreading capital across sectors and capping each one keeps a single industry from dominating the book.</span>
+    </div>
+
+    <h3>The risk-control toolkit</h3>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">📏</span><h4>Position limits</h4><p>A maximum size per position and per sector, so no single bet grows too large.</p></div>
+      <div class="card"><span class="ic">🛑</span><h4>Stop losses</h4><p>Pre-set exits that protect capital and cap the downside on any one trade.</p></div>
+      <div class="card"><span class="ic">📉</span><h4>Drawdown limits</h4><p>If the portfolio falls past a threshold, cut exposure to preserve capital.</p></div>
+      <div class="card"><span class="ic">👁️</span><h4>Exposure monitoring</h4><p>Continuously track where risk actually sits, not where you assume it does.</p></div>
+    </div>
+
+    <h3>Combining strategies</h3>
+    <p>Just as we diversify across assets, we can diversify across <strong>ideas</strong>. Running several uncorrelated strategies together reduces dependence on any one edge — this is diversification applied one level up.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🚀</span><h4>Momentum</h4><p>Ride assets that are trending strongly.</p></div>
+      <div class="card"><span class="ic">↩️</span><h4>Mean reversion</h4><p>Fade overreactions back toward normal.</p></div>
+      <div class="card"><span class="ic">⚭</span><h4>Pairs trading</h4><p>Trade the spread between two related assets.</p></div>
+    </div>
+    <div class="callout tip">
+      <div class="c-title"><span class="ic">✦</span> Portfolio of strategies</div>
+      <p>When momentum struggles, mean reversion may shine. Combining them <strong>diversifies your ideas</strong> and reduces strategy risk — the same logic as diversifying assets, applied to the edges themselves.</p>
+    </div>
+
+    <div class="callout note">
+      <div class="c-title"><span class="ic">▦</span> Industry perspective</div>
+      <p>Professional desks formalise all of this into a <strong>risk management</strong> function: continuous <em>exposure monitoring</em> and <em>stress testing</em> (asking "what happens in a crash?") sit alongside every strategy that goes live.</p>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: You hold 15 stocks but they are all semiconductor names. Are you well diversified?</summary>
+      <div class="ans">No. Because they are highly correlated (they move together with the chip cycle), this is effectively one concentrated sector bet. Remember: <em>more assets ≠ more diversification</em> — low correlation is what matters.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: Strategy A returns 8% with 4% volatility; Strategy B returns 20% with 20% volatility. Which has the better Sharpe?</summary>
+      <div class="ans">$S_A = 8/4 = 2.0$ versus $S_B = 20/20 = 1.0$. Strategy A is twice as efficient on a risk-adjusted basis, even though B has the bigger raw return.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Diversification matters</strong> — spreading capital lowers volatility and concentration risk.</li>
+        <li><strong>Correlation matters</strong> — only weakly correlated assets actually diversify; more assets alone do not.</li>
+        <li><strong>Risk matters</strong> — measure it with volatility, Sharpe, max drawdown and win rate, not just return.</li>
+        <li><strong>Position sizing matters</strong> — a good signal with bad sizing still loses; risk = size × stop-loss %.</li>
+        <li><strong>Risk management matters</strong> — limits, stops, drawdown caps and exposure monitoring keep you in the game.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="06-statistical-arbitrage.html"><div class="dir">← Previous</div><div class="ttl">Statistical Arbitrage &amp; Pairs Trading</div></a>
+      <a class="next" href="08-machine-learning.html"><div class="dir">Next →</div><div class="ttl">Machine Learning for Trading</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 7 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>

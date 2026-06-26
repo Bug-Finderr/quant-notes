@@ -1,0 +1,11 @@
+# Source course material — not part of the published site
+ppts/
+exam-structure-imgs/
+
+# Intermediate / scratch
+_work/
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.log

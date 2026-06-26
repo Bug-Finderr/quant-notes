@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 5 · Backtesting Systems & Biases</title>
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.css">
+<link rel="stylesheet" href="../assets/styles.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.17.0/dist/contrib/auto-render.min.js"></script>
+<script defer src="../assets/page.js"></script>
+</head>
+<body>
+<div class="progress-bar"></div>
+<header class="topbar">
+  <a class="brand" href="../index.html"><span class="dot"></span> Quant Modelling [HFT]</a>
+  <span class="spacer"></span>
+  <a class="home" href="../index.html">All modules</a>
+  <button class="theme-toggle" aria-label="Toggle theme">☾</button>
+</header>
+
+<div class="layout">
+  <aside class="sidebar">
+    <h4>On this page</h4>
+    <ul class="toc"></ul>
+  </aside>
+
+  <main class="content">
+    <div class="hero">
+      <span class="eyebrow"><span class="num">5</span> Module 05</span>
+      <h1>Backtesting Systems &amp; Biases</h1>
+      <p class="lede">How quants turn a trading idea into evidence — and the silent biases that make a beautiful backtest lie. Look-ahead, survivorship, overfitting, leakage, and the cost of reality.</p>
+      <div class="tags">
+        <span class="badge exam">Exam: Quant Research &amp; Evaluation</span>
+        <span class="badge">Source: Lecture 5</span>
+        <span class="badge teal">Validation</span>
+      </div>
+    </div>
+
+    <h2>What is backtesting?</h2>
+    <p>A trading idea is <strong>not evidence</strong>. Before risking capital, a quant must answer one question objectively: <em>does this signal actually work?</em> Backtesting is how we answer it.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Backtesting</div>
+      <p><strong>Backtesting</strong> applies a set of trading rules to <em>historical data</em> to measure the returns and risk they would have produced, so you can evaluate a strategy's behavior <strong>before deployment</strong>.</p>
+    </div>
+    <p>The point is to replace gut feeling with measurement: estimate the return, study the drawdowns, and surface weaknesses early — while they are cheap to fix.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">📜</span><h4>Apply rules</h4><p>Run your buy/sell logic over past prices exactly as it would have traded.</p></div>
+      <div class="card"><span class="ic">📊</span><h4>Measure</h4><p>Quantify return, volatility and maximum drawdown.</p></div>
+      <div class="card"><span class="ic">🔎</span><h4>Evaluate</h4><p>Decide if the edge is real and robust enough to deploy.</p></div>
+    </div>
+
+    <h3>Research vs production</h3>
+    <p>These are two different worlds with different standards. Research is <strong>experimentation</strong>: cheap, fast, tolerant of failure. Production trades <strong>real capital</strong>, so it demands far stricter controls, monitoring and reproducibility.</p>
+    <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Dimension</th><th>Research</th><th>Production</th></tr></thead>
+      <tbody>
+        <tr><td>Purpose</td><td>Experimentation &amp; discovery</td><td>Deploying real capital</td></tr>
+        <tr><td>Cost of error</td><td>Wasted time</td><td>Lost money</td></tr>
+        <tr><td>Standards</td><td>Flexible, iterative</td><td>Strict controls &amp; checks</td></tr>
+        <tr><td>Data</td><td>Historical samples</td><td>Live market feed</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>The big misconception</h2>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> A good backtest ≠ a good strategy</div>
+      <p>An impressive equity curve proves almost nothing on its own. Hidden <strong>biases inflate results</strong>, making a worthless idea look like gold. The backtest number is only as trustworthy as the validation behind it.</p>
+    </div>
+    <p>This is the single most important lesson of the module: a stunning historical result can be entirely an artifact of bias. The rest of this page is a catalogue of the biases that fabricate performance — and how to defend against them.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart TB
+  BT([Beautiful Backtest])
+  BT --> LA[Look-ahead bias]
+  BT --> SV[Survivorship bias]
+  BT --> OF[Overfitting]
+  BT --> DL[Data leakage]
+  BT --> FR[Ignored frictions]
+  LA & SV & OF & DL & FR --> FALSE([Inflated, false confidence])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class LA,SV,OF,DL,FR s
+  class BT,FALSE d
+      </pre>
+      <span class="cap">Five distinct biases all lead to the same trap: a backtest that promises returns the live market will never deliver.</span>
+    </div>
+
+    <h2>Look-ahead bias</h2>
+    <p>This is the <strong>most dangerous</strong> backtest bias because it is the easiest to introduce by accident and it produces spectacular, completely fake results.</p>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Look-ahead bias</div>
+      <p><strong>Look-ahead bias</strong> is using information in the backtest that <em>would not have been available at the moment of the trade</em>. The strategy effectively peeks into the future.</p>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> The newspaper analogy</div>
+      <p>Imagine reading <em>tomorrow's</em> newspaper today. Picking winning trades would be trivial — and meaningless. A backtest with look-ahead bias is doing exactly this: it is cheating, not predicting.</p>
+    </div>
+
+    <h3>A concrete trading example</h3>
+    <p>Suppose a stock closes Monday at <strong>100</strong> and Tuesday at <strong>110</strong>. If your backtest "buys on Monday because it knows Tuesday is higher," it has used Tuesday's price to make Monday's decision. On Monday that price <em>did not exist yet</em>. The 10% gain is invalid — it could never be captured live.</p>
+
+    <h3>Look-ahead bias in code</h3>
+    <p>In practice this bias usually hides in a single misaligned line. When a signal is computed from the same bar's data, multiplying it directly by that bar's return lets the position "know" the outcome it is supposed to predict.</p>
+    <pre><code><span class="tok-c"># BAD — signal and return share the same timestamp (peeks into the present)</span>
+pnl = signal * returns
+
+<span class="tok-c"># GOOD — act on the PREVIOUS bar's signal, only after it is known</span>
+pnl = signal.shift(<span class="tok-n">1</span>) * returns</code></pre>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> The fix in one idea</div>
+      <p>You can only <strong>trade after the signal is generated</strong>. <code>signal.shift(1)</code> delays the signal by one bar so the trade uses information that genuinely existed at decision time.</p>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> How look-ahead fabricates profit</div>
+      <ol class="steps">
+        <li>Prices: Mon close $= \$100$, Tue close $= \$110$. The "signal" is simply <em>"go up tomorrow"</em>, computed from Tuesday's known close.</li>
+        <li><strong>Cheating (same-bar):</strong> apply the signal to the same day's move — the backtest books the full Mon→Tue jump: $\frac{110-100}{100} = 10\%$.</li>
+        <li><strong>Honest (shifted):</strong> the signal is only known <em>after</em> Tuesday closes, so it can act earliest on Wednesday. Tuesday's $10\%$ gain is no longer claimable.</li>
+        <li>The entire $10\%$ existed only because the strategy saw the future. Shift the signal and the phantom profit disappears.</li>
+      </ol>
+      <div class="result">Look-ahead bias manufactured a 10% return out of nothing. Realistic, shifted execution earns it nothing for that move — proving the "edge" was an illusion.</div>
+    </div>
+
+    <h3>How it happens and how to prevent it</h3>
+    <p>Industry blowups trace back to mundane causes: <strong>timestamp mistakes</strong>, <strong>data-availability errors</strong>, and the <strong>false confidence</strong> they breed. The defenses are equally concrete.</p>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">🕒</span><h4>Validate timestamps</h4><p>Confirm every feature is stamped at — or before — the decision moment.</p></div>
+      <div class="card"><span class="ic">📡</span><h4>Check availability</h4><p>Ask: was this data actually published yet when the trade fires?</p></div>
+      <div class="card"><span class="ic">⚙️</span><h4>Realistic execution</h4><p>Trade on the next available bar/price, never the signal's own bar.</p></div>
+    </div>
+
+    <h2>Survivorship bias</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Survivorship bias</div>
+      <p><strong>Survivorship bias</strong> is studying only the assets that survived, while the failures have quietly vanished from the dataset. You measure the winners and call it the average.</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">🏦</span><h4>Mutual funds</h4><p>Poorly performing funds get closed and disappear from databases. Backtesting on "all funds available today" silently drops every failure, so returns look better than reality.</p></div>
+      <div class="card"><span class="ic">📈</span><h4>Index members</h4><p>Today's index constituents are the survivors. Testing a strategy on the <em>current</em> members ignores the firms that were dropped or went bankrupt — historical constituents matter.</p></div>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why it inflates results</div>
+      <p>Removing the failures mechanically improves the measured return. The lesson is blunt: <strong>dataset quality matters</strong>. Use point-in-time data that still contains the losers.</p>
+    </div>
+
+    <h2>Overfitting</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Overfitting</div>
+      <p><strong>Overfitting</strong> is learning the <em>noise</em> in historical data instead of the underlying <em>signal</em>. The result fits the past almost perfectly but generalizes poorly to the future.</p>
+    </div>
+    <p>Markets contain genuine randomness, and humans see patterns everywhere — even in pure noise. A model with enough freedom will happily memorize that noise.</p>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why researchers overfit</div>
+      <ul>
+        <li><strong>Too many parameters</strong> — extra knobs let the model contort to fit history exactly.</li>
+        <li><strong>Repeated optimization</strong> — re-running and tweaking on the same data manufactures <strong>false discoveries</strong>.</li>
+        <li><strong>Excellent in-sample, poor out-of-sample</strong> — the tell-tale fingerprint.</li>
+      </ul>
+    </div>
+
+    <h3>Train vs test: checking generalization</h3>
+    <p>The defense is to split the data: <strong>train</strong> the model on one sample, then <strong>evaluate on an unseen sample</strong>. If performance holds up on data the model never saw, the edge is more likely real. The professional pattern uses three splits.</p>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  D([Historical Data]) --> TR([Train<br/>fit the model])
+  TR --> VA([Validate<br/>tune parameters])
+  VA --> TE([Test<br/>final unseen check])
+  TE -->|Holds up| OK([Generalizes ✓])
+  TE -.->|Collapses| BAD([Overfit ✗])
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class D,TR,VA,TE s
+  class OK,BAD d
+      </pre>
+      <span class="cap">Train → Validate → Test. The final test set is touched once; a big gap between train and test scores is the signature of overfitting.</span>
+    </div>
+
+    <h2>Data leakage</h2>
+    <div class="callout def">
+      <div class="c-title"><span class="ic">▣</span> Definition — Data leakage</div>
+      <p><strong>Data leakage</strong> occurs when future information sneaks into the training data or features. It is a close cousin of look-ahead bias, but subtler — and <strong>hard to detect</strong>.</p>
+    </div>
+    <div class="callout example">
+      <div class="c-title"><span class="ic">◆</span> Financial examples</div>
+      <ul>
+        <li><strong>Future earnings</strong> accidentally included as a feature before they were reported.</li>
+        <li><strong>Revised economic data</strong> — using the final revised figure instead of the first print that was actually available at the time.</li>
+      </ul>
+    </div>
+    <div class="callout warning">
+      <div class="c-title"><span class="ic">▲</span> Why leakage is dangerous</div>
+      <p>It creates <strong>false confidence</strong> in a strategy that cannot work live, which leads directly to <strong>poor capital allocation</strong>. Because it is so hard to spot, it survives careless reviews and reaches production.</p>
+    </div>
+
+    <h2>The reality problem: market friction</h2>
+    <p>Even a perfectly clean, bias-free strategy faces a final hurdle. Backtest profit is not real profit, because trading in the real world costs money.</p>
+    <div class="formula">
+      <span class="label">Net return after frictions</span>
+      $$ r_{net} = r_{gross} - \text{costs} - \text{slippage} $$
+    </div>
+
+    <h3>Transaction costs</h3>
+    <div class="grid cols-3">
+      <div class="card"><span class="ic">💵</span><h4>Commissions</h4><p>Broker charges on every order you send.</p></div>
+      <div class="card"><span class="ic">🏛️</span><h4>Exchange fees</h4><p>Venue fees for accessing the market.</p></div>
+      <div class="card"><span class="ic">↔️</span><h4>Bid-ask spread</h4><p>You buy at the ask and sell at the bid — the gap is a cost.</p></div>
+    </div>
+
+    <h3>Slippage</h3>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Slippage</div>
+      <p>The <strong>expected price ≠ the execution price</strong>. Each individual fill is off by only a little, but across thousands of trades the <strong>cumulative impact is large</strong>.</p>
+    </div>
+    <p>Slippage is tied to the <strong>order book</strong>: liquidity sits at different price levels, and a large order eats through several levels, getting progressively worse fills. This drives two further constraints:</p>
+    <div class="grid cols-2">
+      <div class="card"><span class="ic">💧</span><h4>Liquidity constraints</h4><p>A small strategy may not <em>scale</em> — large trades move prices against you, so paper returns evaporate at size.</p></div>
+      <div class="card"><span class="ic">⚖️</span><h4>Position sizing</h4><p>Risk scales with allocation. Even a genuinely good signal can be dangerous if it is sized too aggressively.</p></div>
+    </div>
+
+    <div class="worked">
+      <div class="w-head"><span class="pill">Worked example</span> From gross to net return</div>
+      <ol class="steps">
+        <li>A strategy shows a gross return of $r_{gross} = 10\%$ in the backtest.</li>
+        <li>Subtract transaction costs (commissions, fees, spread): $\text{costs} = 3\%$.</li>
+        <li>Subtract slippage from imperfect fills: $\text{slippage} = 2\%$.</li>
+        <li>Apply the formula: $r_{net} = 10\% - 3\% - 2\%$.</li>
+      </ol>
+      <div class="result">$r_{net} = 5\%$ net. Half the headline return was consumed by friction — and a backtest that ignores costs would have reported the full, misleading 10%.</div>
+    </div>
+
+    <h2>The backtest checklist &amp; professional workflow</h2>
+    <p>Every credible backtest clears the same gauntlet before anyone trusts its number.</p>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Backtest checklist</div>
+      <ul>
+        <li><strong>No look-ahead bias</strong> — every trade uses only information available at the time.</li>
+        <li><strong>No data leakage</strong> — no future information in features or training.</li>
+        <li><strong>No survivorship bias</strong> — failed assets are still in the dataset.</li>
+        <li><strong>Costs included</strong> — commissions, fees, spread and slippage all subtracted.</li>
+        <li><strong>Validation performed</strong> — train/validate/test split confirms generalization.</li>
+      </ul>
+    </div>
+    <div class="diagram">
+      <pre class="mermaid">
+flowchart LR
+  A([Idea]) --> B([Research])
+  B --> C([Backtest])
+  C --> D([Validate])
+  D -->|Passes checklist| E([Deploy &amp; Monitor])
+  D -.->|Fails checks| B
+  classDef s fill:#eef2ff,stroke:#4f46e5,stroke-width:1px,color:#3730a3;
+  classDef d fill:#ecfdf5,stroke:#0d9488,color:#0d9488;
+  class A,B,C,D s
+  class E d
+      </pre>
+      <span class="cap">The professional loop: Idea → Research → Backtest → Validate → Deploy. Failing validation sends the idea back, not into production.</span>
+    </div>
+
+    <details class="quiz">
+      <summary>Self-check: A backtest uses tomorrow's closing price to decide today's trade. Which bias is this?</summary>
+      <div class="ans"><strong>Look-ahead bias.</strong> The strategy is using information (tomorrow's close) that did not exist at the moment of the decision. The fix is to shift the signal so trades only act on already-available data.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: A model scores 99% on training data but performs poorly on unseen test data. What went wrong?</summary>
+      <div class="ans"><strong>Overfitting.</strong> The model learned the noise in the training sample instead of a real signal, so it fails to generalize. A large train-vs-test gap is the classic symptom.</div>
+    </details>
+    <details class="quiz">
+      <summary>Self-check: A strategy backtests at 10% gross. Costs are 3% and slippage is 2%. What is the net return?</summary>
+      <div class="ans">$r_{net} = 10\% - 3\% - 2\% = \mathbf{5\%}$. Frictions roughly halved the headline return — which is why a cost-aware backtest is non-negotiable.</div>
+    </details>
+
+    <h2>Key takeaways</h2>
+    <div class="callout key">
+      <div class="c-title"><span class="ic">★</span> Remember</div>
+      <ul>
+        <li><strong>Good backtests can be wrong</strong> — biases inflate results, so a strong curve is not proof.</li>
+        <li><strong>Validation matters</strong> — train/validate/test is how you separate signal from noise.</li>
+        <li><strong>Costs matter</strong> — $r_{net} = r_{gross} - \text{costs} - \text{slippage}$; ignore frictions and you trade on a lie.</li>
+        <li><strong>Overfitting is dangerous</strong> — and look-ahead bias is the most dangerous of all.</li>
+        <li>Most of the real work is <strong>proving the alpha is real</strong>, not finding it.</li>
+      </ul>
+    </div>
+
+    <nav class="pager">
+      <a class="prev" href="04-alpha-signals.html"><div class="dir">← Previous</div><div class="ttl">Alpha Signals &amp; Quant Research</div></a>
+      <a class="next" href="06-statistical-arbitrage.html"><div class="dir">Next →</div><div class="ttl">Statistical Arbitrage &amp; Pairs Trading</div></a>
+    </nav>
+  </main>
+</div>
+<footer class="foot">Quant Modelling [HFT] · Module 5 of 10 · Built from course slides &amp; the exam blueprint</footer>
+</body>
+</html>
